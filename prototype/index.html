@@ -777,13 +777,13 @@ html,body{height:100%;font-family:var(--font-body);background:#1a1d29;color:var(
 
 <script>
 // ========== Mock Data ==========
-const categories = [
+const categoriesFallback = [
   {id:'all',name:'All',icon:'🍽️'},{id:'rice',name:'Rice',icon:'🍚'},
   {id:'noodle',name:'Noodles',icon:'🍜'},{id:'snack',name:'Snacks',icon:'🍟'},
   {id:'drink',name:'Drinks',icon:'🥤'},{id:'dessert',name:'Desserts',icon:'🍰'}
 ];
 
-const stalls = [
+const stallsFallback = [
   {id:1,name:'Nasi Lemak Corner',emoji:'🍚',banner:'#E8F5EE',rating:4.8,reviews:234,time:'10-15 min',distance:'150m',tags:['Halal','Malay','Popular'],cat:'rice'},
   {id:2,name:'Mee Goreng House',emoji:'🍜',banner:'#FFF3E0',rating:4.6,reviews:189,time:'10-15 min',distance:'200m',tags:['Halal','Chinese'],cat:'noodle'},
   {id:3,name:'Kopi Express',emoji:'☕',banner:'#E3F2FD',rating:4.7,reviews:321,time:'5-10 min',distance:'100m',tags:['Halal','Beverage'],cat:'drink'},
@@ -792,7 +792,7 @@ const stalls = [
   {id:6,name:'Cendol House',emoji:'🥥',banner:'#E8F5E9',rating:4.4,reviews:98,time:'5-10 min',distance:'250m',tags:['Halal','Dessert'],cat:'dessert'}
 ];
 
-const foods = [
+const foodsFallback = [
   // Nasi Lemak Corner
   {id:1,stallId:1,name:'Nasi Lemak Special',desc:'Coconut rice, fried chicken, sambal, egg, anchovies',price:8.50,oldPrice:10.00,emoji:'🍚',cat:'rice',stall:'Nasi Lemak Corner',popular:true},
   {id:2,stallId:1,name:'Nasi Lemak Ayam',desc:'Coconut rice with crispy fried chicken',price:7.50,emoji:'🍗',cat:'rice',stall:'Nasi Lemak Corner'},
@@ -817,14 +817,14 @@ const foods = [
   {id:16,stallId:6,name:'Ais Kacang',desc:'Shaved ice with beans, corn and syrup',price:5.00,emoji:'🍧',cat:'dessert',stall:'Cendol House'}
 ];
 
-const coupons = [
+const couponsFallback = [
   {amount:'15',unit:'% OFF',title:'Student Discount',desc:'10% off for all students',expire:'Valid until Dec 31'},
   {amount:'RM 3',unit:'OFF',title:'First Order',desc:'Min spend RM 15',expire:'Valid until Dec 31'},
   {amount:'RM 5',unit:'OFF',title:'Lunch Combo',desc:'Min spend RM 20, 11AM-2PM',expire:'Valid this week'},
   {amount:'Buy 1',unit:'Get 1',title:'Roti Canai',desc:'Buy 1 get 1 free',expire:'Today only'}
 ];
 
-const merchantOrders = [
+const merchantOrdersFallback = [
   {code:'A0247',items:'Nasi Lemak Special x1, Kopi O Ais x1',total:'RM 12.00',status:'new',time:'2 min ago',customer:'Ahmad Zaki'},
   {code:'A0246',items:'Mee Goreng Mamak x2, Teh Tarik x1',total:'RM 17.00',status:'preparing',time:'5 min ago',customer:'Nurul Ain'},
   {code:'A0245',items:'Roti Canai x3, Roti Telur x1',total:'RM 11.00',status:'ready',time:'8 min ago',customer:'Lim Wei'},
@@ -832,18 +832,187 @@ const merchantOrders = [
   {code:'A0243',items:'Chicken Satay x2, Milo Ais x2',total:'RM 32.00',status:'done',time:'22 min ago',customer:'Mohd Farid'}
 ];
 
-const salesData = [
+const salesDataFallback = [
   {day:'Mon',value:185},{day:'Tue',value:220},{day:'Wed',value:198},
   {day:'Thu',value:310},{day:'Fri',value:342},{day:'Sat',value:168},{day:'Sun',value:145}
 ];
 
-const topSelling = [
+const topSellingFallback = [
   {name:'Nasi Lemak Special',count:48,revenue:408},
   {name:'Roti Canai',count:42,revenue:105},
   {name:'Mee Goreng Mamak',count:35,revenue:245},
   {name:'Teh Tarik',count:30,revenue:90},
   {name:'Kopi O Ais',count:28,revenue:98}
 ];
+
+// ========== API Integration ==========
+const API_BASE = 'http://localhost:3000/api';
+let authToken = null;
+
+// Active data — populated from the API in init(); pre-seeded with fallback
+// copies so the offline mode keeps working even before/without the backend.
+let categories = categoriesFallback.map(c => ({...c}));
+let stalls = stallsFallback.map(s => ({...s}));
+let foods = foodsFallback.map(f => ({...f}));
+let coupons = couponsFallback.map(c => ({...c}));
+let merchantOrders = merchantOrdersFallback.map(o => ({...o}));
+let salesData = salesDataFallback.map(s => ({...s}));
+let topSelling = topSellingFallback.map(t => ({...t}));
+
+// Fetch JSON helper — throws on non-2xx so callers can catch and fall back.
+async function fetchJSON(url, options) {
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+  return res.json();
+}
+
+// --- Mapping functions: API response shape -> front-end shape ---
+function mapCategory(c) {
+  return { id: c.id, name: c.name, icon: c.emoji };
+}
+
+function mapStall(s) {
+  return {
+    id: s.id,
+    name: s.name,
+    emoji: s.emoji,
+    banner: s.banner_color || s.banner || '#E8F5EE',
+    rating: s.rating,
+    reviews: s.reviews,
+    time: s.prep_time || s.time,
+    distance: s.distance,
+    tags: Array.isArray(s.tags) ? s.tags
+      : (s.tags ? String(s.tags).split('/').filter(Boolean) : []),
+    cat: s.category || s.cat
+  };
+}
+
+function mapFood(f, stallNameMap) {
+  const stallId = f.stall_id != null ? f.stall_id : f.stallId;
+  return {
+    id: f.id,
+    stallId: stallId,
+    name: f.name,
+    desc: f.description != null ? f.description : f.desc,
+    price: f.price,
+    oldPrice: f.old_price != null ? f.old_price : (f.oldPrice || null),
+    emoji: f.emoji,
+    cat: f.category || f.cat,
+    stall: stallNameMap[stallId] || f.stall || '',
+    popular: !!(f.is_popular != null ? f.is_popular : f.popular)
+  };
+}
+
+function mapCoupon(c) {
+  let amount = c.amount;
+  let unit = c.unit;
+  if (unit === '%') unit = '% OFF';
+  else if (unit === 'RM') { amount = `RM ${amount}`; unit = 'OFF'; }
+  else if (unit === 'BOGO') { amount = 'Buy 1'; unit = 'Get 1'; }
+  return {
+    amount: String(amount),
+    unit: unit,
+    title: c.title,
+    desc: c.description != null ? c.description : c.desc,
+    expire: c.expiry != null ? c.expiry : c.expire
+  };
+}
+
+function timeAgo(dateStr) {
+  if (!dateStr) return '';
+  const diff = Date.now() - new Date(dateStr).getTime();
+  if (isNaN(diff)) return '';
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs} hr ago`;
+  return `${Math.floor(hrs / 24)} day ago`;
+}
+
+function mapOrder(o) {
+  const rawItems = o.items || [];
+  const itemsStr = Array.isArray(rawItems)
+    ? rawItems.map(i => `${i.name} x${i.quantity}`).join(', ')
+    : String(rawItems);
+  return {
+    id: o.id,
+    code: o.pickup_code || o.code,
+    items: itemsStr,
+    total: `RM ${Number(o.total).toFixed(2)}`,
+    status: o.status,
+    time: o.created_at ? timeAgo(o.created_at) : (o.time || ''),
+    customer: o.customer_name || o.customer || 'Guest'
+  };
+}
+
+function mapSale(s) {
+  return { day: s.day, value: s.revenue != null ? s.revenue : s.value };
+}
+
+function mapTopSelling(t) {
+  return {
+    name: t.name,
+    count: t.order_count != null ? t.order_count : t.count,
+    revenue: t.revenue
+  };
+}
+
+// Obtain a JWT for endpoints that require auth (POST /orders, GET /orders).
+// Uses the default seeded student account; cached for the session.
+async function ensureAuth() {
+  if (authToken) return authToken;
+  const data = await fetchJSON(`${API_BASE}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'student', password: '123456' })
+  });
+  authToken = data.token;
+  return authToken;
+}
+
+// Load student-facing data from the API with per-endpoint fallback.
+async function loadStudentData() {
+  const results = await Promise.allSettled([
+    fetchJSON(`${API_BASE}/categories`),
+    fetchJSON(`${API_BASE}/stalls`),
+    fetchJSON(`${API_BASE}/foods`),
+    fetchJSON(`${API_BASE}/coupons`)
+  ]);
+  const [cats, stls, fds, cpns] = results;
+
+  if (cats.status === 'fulfilled' && Array.isArray(cats.value)) {
+    categories = cats.value.map(mapCategory);
+  } else {
+    console.warn('API /categories failed, using fallback', cats.reason);
+    categories = categoriesFallback.map(c => ({...c}));
+  }
+
+  if (stls.status === 'fulfilled' && Array.isArray(stls.value)) {
+    stalls = stls.value.map(mapStall);
+  } else {
+    console.warn('API /stalls failed, using fallback', stls.reason);
+    stalls = stallsFallback.map(s => ({...s}));
+  }
+
+  // Build a stall-id -> stall-name map so foods can include the stall name.
+  const stallNameMap = {};
+  stalls.forEach(s => { stallNameMap[s.id] = s.name; });
+
+  if (fds.status === 'fulfilled' && Array.isArray(fds.value)) {
+    foods = fds.value.map(f => mapFood(f, stallNameMap));
+  } else {
+    console.warn('API /foods failed, using fallback', fds.reason);
+    foods = foodsFallback.map(f => ({...f}));
+  }
+
+  if (cpns.status === 'fulfilled' && Array.isArray(cpns.value)) {
+    coupons = cpns.value.map(mapCoupon);
+  } else {
+    console.warn('API /coupons failed, using fallback', cpns.reason);
+    coupons = couponsFallback.map(c => ({...c}));
+  }
+}
 
 // ========== State ==========
 let cart = [];
@@ -853,16 +1022,22 @@ let memberPoints = 480;
 let orderFilter = 'all';
 
 // ========== Init ==========
-function init() {
+async function init() {
+  // Try to load data from the backend API; fall back to hardcoded data on failure.
+  await loadStudentData();
+
   renderCategories();
   renderStalls();
   renderFoods();
   renderCoupons();
   renderNearbyOffers();
+
+  // Merchant sections fetch their own data from the API (each with its own fallback).
   renderMerchantOrders();
   renderSalesChart('salesChart');
   renderSalesChart('salesChartStats');
   renderTopItems();
+
   updateCartBadge();
   updateClock();
   setInterval(updateClock, 60000);
@@ -1017,18 +1192,30 @@ function openStall(id) {
 }
 
 // ========== Search ==========
-function handleSearch(query) {
+async function handleSearch(query) {
   if (!query.trim()) {
     document.getElementById('searchResults').innerHTML = '<div class="empty"><div class="icon">🔍</div><p>Start typing to search...</p></div>';
     return;
   }
-  const q = query.toLowerCase();
-  const results = foods.filter(f =>
-    f.name.toLowerCase().includes(q) ||
-    f.desc.toLowerCase().includes(q) ||
-    f.stall.toLowerCase().includes(q) ||
-    f.cat.toLowerCase().includes(q)
-  );
+  // Try the backend search endpoint; fall back to local filtering on failure.
+  let results = [];
+  try {
+    const data = await fetchJSON(`${API_BASE}/foods?search=${encodeURIComponent(query)}`);
+    if (Array.isArray(data)) {
+      const stallNameMap = {};
+      stalls.forEach(s => { stallNameMap[s.id] = s.name; });
+      results = data.map(f => mapFood(f, stallNameMap));
+    }
+  } catch (e) {
+    console.warn('API /foods?search= failed, using local search', e);
+    const q = query.toLowerCase();
+    results = foods.filter(f =>
+      f.name.toLowerCase().includes(q) ||
+      f.desc.toLowerCase().includes(q) ||
+      f.stall.toLowerCase().includes(q) ||
+      f.cat.toLowerCase().includes(q)
+    );
+  }
   document.getElementById('searchResults').innerHTML = results.length
     ? results.map(renderFoodCard).join('')
     : '<div class="empty"><div class="icon">😢</div><p>No results found</p></div>';
@@ -1132,18 +1319,50 @@ function selectPayment(el, method) {
   selectedPayment = method;
 }
 
-function placeOrder() {
+async function placeOrder() {
   const code = 'A' + String(Math.floor(Math.random()*9000)+1000);
-  document.getElementById('pickupCode').textContent = code;
+  const total = cart.reduce((s,i) => s + i.price * i.qty, 0);
+
+  // Try to create a real order via the backend API.
+  let apiOrder = null;
+  try {
+    const token = await ensureAuth();
+    const res = await fetch(`${API_BASE}/orders`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        items: cart.map(i => ({ food_id: i.id, name: i.name, price: i.price, quantity: i.qty })),
+        stall_id: currentStall ? currentStall.id : (cart[0] ? cart[0].stallId : null),
+        payment_method: selectedPayment,
+        pickup_code: code,
+        total: total,
+        customer_name: 'Student User',
+        customer_phone: '0123456789'
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    apiOrder = await res.json();
+  } catch (e) {
+    console.warn('API POST /orders failed, using simulation', e);
+  }
+
+  // Prefer the pickup code returned by the API, otherwise use the generated one.
+  const finalCode = (apiOrder && apiOrder.pickup_code) ? apiOrder.pickup_code : code;
+  document.getElementById('pickupCode').textContent = finalCode;
   document.getElementById('orderItemsSummary').innerHTML = cart.map(i =>
     `${i.emoji} ${i.name} x${i.qty} — RM ${(i.price*i.qty).toFixed(2)}`).join('<br>');
   // Add points
-  const total = cart.reduce((s,i) => s + i.price * i.qty, 0);
   const points = Math.floor(total * 5);
   memberPoints += points;
   document.getElementById('memberPoints').textContent = memberPoints;
   showScreen('orderConfirmScreen');
   showToast(`+${points} points earned!`);
+
+  // Reload merchant orders so the new order shows up (best-effort, non-blocking).
+  renderMerchantOrders();
 }
 
 function resetCart() {
@@ -1188,7 +1407,14 @@ function showToast(msg) {
 }
 
 // ========== Merchant App ==========
-function renderMerchantOrders() {
+async function renderMerchantOrders() {
+  try {
+    const data = await fetchJSON(`${API_BASE}/merchant/orders`);
+    merchantOrders = (Array.isArray(data) ? data : []).map(mapOrder);
+  } catch (e) {
+    console.warn('API /merchant/orders failed, using fallback', e);
+    merchantOrders = merchantOrdersFallback.map(o => ({...o}));
+  }
   renderOrdersList();
   document.getElementById('merchantOrderList').innerHTML = merchantOrders.slice(0,3).map(renderMerchantOrderCard).join('');
 }
@@ -1222,13 +1448,25 @@ function renderMerchantOrderCard(o) {
     </div>`;
 }
 
-function updateOrderStatus(code, status) {
+async function updateOrderStatus(code, status) {
   const order = merchantOrders.find(o => o.code === code);
-  if (order) {
-    order.status = status;
-    renderMerchantOrders();
-    renderOrdersList();
-    showToast(`Order ${code} updated to ${status}`);
+  if (!order) return;
+  // Optimistically update the local copy so the UI reacts instantly.
+  order.status = status;
+  renderOrdersList();
+  document.getElementById('merchantOrderList').innerHTML = merchantOrders.slice(0,3).map(renderMerchantOrderCard).join('');
+  showToast(`Order ${code} updated to ${status}`);
+  // Persist to the backend (best-effort; offline stays fully usable).
+  try {
+    if (order.id != null) {
+      await fetchJSON(`${API_BASE}/orders/${order.id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+    }
+  } catch (e) {
+    console.warn('API PATCH /orders/:id/status failed, local update only', e);
   }
 }
 
@@ -1247,7 +1485,14 @@ function filterOrders(filter, btn) {
   renderOrdersList();
 }
 
-function renderSalesChart(id) {
+async function renderSalesChart(id) {
+  try {
+    const data = await fetchJSON(`${API_BASE}/merchant/sales`);
+    salesData = (Array.isArray(data) ? data : []).map(mapSale);
+  } catch (e) {
+    console.warn('API /merchant/sales failed, using fallback', e);
+    salesData = salesDataFallback.map(s => ({...s}));
+  }
   const max = Math.max(...salesData.map(d => d.value));
   document.getElementById(id).innerHTML = salesData.map(d => `
     <div class="chart-bar">
@@ -1256,7 +1501,14 @@ function renderSalesChart(id) {
     </div>`).join('');
 }
 
-function renderTopItems() {
+async function renderTopItems() {
+  try {
+    const data = await fetchJSON(`${API_BASE}/merchant/top-selling`);
+    topSelling = (Array.isArray(data) ? data : []).map(mapTopSelling);
+  } catch (e) {
+    console.warn('API /merchant/top-selling failed, using fallback', e);
+    topSelling = topSellingFallback.map(t => ({...t}));
+  }
   document.getElementById('topItems').innerHTML = topSelling.map((t,i) => `
     <div class="stat-card" style="margin:0 0 10px">
       <div class="row">

@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import '../models/order.dart';
 import '../models/cart_item.dart';
+import '../services/api_service.dart';
 import '../services/firestore_service.dart';
 import '../services/payment_service.dart';
 import '../services/notification_service.dart';
@@ -13,6 +14,7 @@ import '../utils/constants.dart';
 class OrderProvider extends ChangeNotifier {
   final FirestoreService _db = FirestoreService();
   final PaymentService _payment = PaymentService();
+  final ApiService _api = ApiService();
 
   List<Order> _activeOrders = [];
   List<Order> _orderHistory = [];
@@ -152,11 +154,20 @@ class OrderProvider extends ChangeNotifier {
 
   // ---------------------------------------------------------------------------
   // Load User Orders
+  // 通过 ApiService 从后端获取订单列表
   // ---------------------------------------------------------------------------
   Future<void> loadUserOrders(String userId) async {
     _setLoading(true);
     try {
-      final orders = await _db.getUserOrders(userId);
+      // 调用后端 API 获取订单列表
+      final ordersJson = await _api.getOrders();
+
+      // 将 JSON 转换为 Order 对象列表
+      final orders = ordersJson
+          .map((json) => _parseOrderFromApi(json as Map<String, dynamic>))
+          .toList();
+
+      // 按状态分类：活跃订单和历史订单
       _activeOrders = orders
           .where((o) =>
               o.status != OrderStatus.completed &&
@@ -167,6 +178,10 @@ class OrderProvider extends ChangeNotifier {
               o.status == OrderStatus.completed ||
               o.status == OrderStatus.cancelled)
           .toList();
+      _setLoading(false);
+      notifyListeners();
+    } on ApiException catch (e) {
+      _errorMessage = e.message;
       _setLoading(false);
       notifyListeners();
     } catch (e) {
@@ -291,6 +306,47 @@ class OrderProvider extends ChangeNotifier {
   // Private helpers
   // ---------------------------------------------------------------------------
   OrderStatus? _lastStatus;
+
+  /// 将后端 API 返回的 JSON 转换为 Order 对象
+  /// 不使用 Order.fromMap，因为它依赖 Firestore 的 Timestamp 类型；
+  /// REST API 返回的日期为 ISO 字符串或时间戳，使用 ApiService 的辅助方法解析。
+  Order _parseOrderFromApi(Map<String, dynamic> data) {
+    // 解析订单中的商品列表 (CartItem.fromMap 不依赖 Timestamp，可直接使用)
+    final itemsJson = data['items'] as List<dynamic>? ?? [];
+    final items = itemsJson
+        .map((json) => CartItem.fromMap(json as Map<String, dynamic>))
+        .toList();
+
+    return Order(
+      id: ApiService.parseString(data['id']),
+      userId: ApiService.parseString(data['userId']),
+      userName: data['userName'] ?? '',
+      stallId: ApiService.parseString(data['stallId']),
+      stallName: data['stallName'] ?? '',
+      campusId: data['campusId'] ?? '',
+      campusName: data['campusName'] ?? '',
+      items: items,
+      subtotal: ApiService.parseDouble(data['subtotal']),
+      serviceFee: ApiService.parseDouble(data['serviceFee']),
+      discount: ApiService.parseDouble(data['discount']),
+      total: ApiService.parseDouble(data['total']),
+      paymentMethod: PaymentMethod.values.firstWhere(
+        (m) => m.name == data['paymentMethod'],
+        orElse: () => PaymentMethod.cashOnPickup,
+      ),
+      status: OrderStatus.values.firstWhere(
+        (s) => s.name == data['status'],
+        orElse: () => OrderStatus.pending,
+      ),
+      pickupCode: data['pickupCode'] ?? '',
+      notes: data['notes']?.toString(),
+      loyaltyPointsEarned: ApiService.parseInt(data['loyaltyPointsEarned']),
+      couponId: data['couponId']?.toString(),
+      createdAt: ApiService.parseDateTime(data['createdAt']),
+      updatedAt: ApiService.parseDateTime(data['updatedAt']),
+      completedAt: ApiService.parseDateTime(data['completedAt']),
+    );
+  }
 
   void _checkStatusChange(Order order) {
     if (_lastStatus != null && _lastStatus != order.status) {

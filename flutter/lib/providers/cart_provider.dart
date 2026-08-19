@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../models/cart_item.dart';
 import '../models/coupon.dart';
 import '../models/food_item.dart';
+import '../services/api_service.dart';
 import '../utils/constants.dart';
 
 class CartProvider extends ChangeNotifier {
@@ -16,6 +17,9 @@ class CartProvider extends ChangeNotifier {
   String _selectedStallName = '';
   double _serviceFee = 0;
   String _pickupNotes = '';
+
+  /// API 服务实例，用于下单
+  final ApiService _api = ApiService();
 
   // Getters
   List<CartItem> get items => List.unmodifiable(_items);
@@ -224,5 +228,79 @@ class CartProvider extends ChangeNotifier {
       'pickupNotes': _pickupNotes,
       'loyaltyPointsToEarn': loyaltyPointsToEarn,
     };
+  }
+
+  // ---------------------------------------------------------------------------
+  // 下单 (Place Order)
+  // 调用 ApiService.createOrder 提交订单到后端，
+  // 下单成功后清空购物车并增加积分。
+  // 返回包含订单信息的 Map (含 orderId、pickupCode、loyaltyPointsEarned 等)。
+  // 失败时抛出 ApiException。
+  // ---------------------------------------------------------------------------
+  Future<Map<String, dynamic>> placeOrder({
+    required String userId,
+    required String userName,
+    required String campusId,
+    required String campusName,
+    required PaymentMethod paymentMethod,
+    String? notes,
+  }) async {
+    // 保存下单前的购物车状态 (下单后需要清空)
+    final pointsToEarn = loyaltyPointsToEarn;
+    final orderTotal = total;
+
+    // 构建订单数据
+    final orderData = <String, dynamic>{
+      'userId': userId,
+      'userName': userName,
+      'campusId': campusId,
+      'campusName': campusName,
+      'stallId': _selectedStallId,
+      'stallName': _selectedStallName,
+      'items': _items.map((e) => e.toMap()).toList(),
+      'subtotal': subtotal,
+      'serviceFee': serviceFee,
+      'discount': discount,
+      'total': total,
+      'paymentMethod': paymentMethod.name,
+      'couponId': _appliedCoupon?.id,
+      'userCouponId': _userCouponId,
+      'notes': notes ?? (_pickupNotes.isNotEmpty ? _pickupNotes : null),
+      'loyaltyPointsToEarn': pointsToEarn,
+    };
+
+    // 调用后端创建订单接口
+    final response = await _api.createOrder(orderData);
+
+    // 下单成功后清空购物车
+    clearCart();
+
+    // 增加用户积分：调用后端接口更新积分
+    try {
+      await _api.putRequest('/users/loyalty-points', body: {
+        'pointsEarned': pointsToEarn,
+        'amountSpent': orderTotal,
+      });
+
+      // 同步更新本地存储的用户数据
+      final userData = await ApiService.getUserData();
+      if (userData != null) {
+        userData['loyaltyPoints'] =
+            ApiService.parseInt(userData['loyaltyPoints']) + pointsToEarn;
+        userData['totalPoints'] =
+            ApiService.parseInt(userData['totalPoints']) + pointsToEarn;
+        userData['totalOrders'] =
+            ApiService.parseInt(userData['totalOrders']) + 1;
+        userData['totalSpent'] =
+            ApiService.parseDouble(userData['totalSpent']) + orderTotal;
+        await ApiService.saveUserData(userData);
+      }
+    } catch (_) {
+      // 积分更新失败不影响订单已完成的状态
+      // 调用方可通过 authProvider.refreshUser() 重新获取最新积分
+    }
+
+    // 返回订单响应 (供调用方获取 orderId、pickupCode、积分等)
+    return response;
   }
 }

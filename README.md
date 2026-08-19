@@ -6,52 +6,72 @@ A cross-platform mobile food ordering application targeting university students 
 
 | Member | Role | Responsibilities |
 |--------|------|-------------------|
-| **LI RUIQIN** | Team Lead + Full Stack Developer | Schedule management, Firebase configuration, database construction, payment gateway API integration, server logic |
-| **YU CHENG** (1002579459) | Interface Designer + Frontend Developer | App wireframes, Figma UI interface, visual style, Flutter mobile pages development |
+| **LI RUIQIN** | Team Lead + Full Stack Developer | Schedule management, backend API, database design, payment gateway integration, server logic |
+| **YU CHENG** (1002579459) | Interface Designer + Frontend Developer | App wireframes, UI design, visual style, Flutter mobile pages development |
 | **ZHANG YANBIN** | QA Tester + Documentation Specialist | System testing, bug tracking, document formatting, presentation slides, demo video |
 
 ## Project Structure
 
 ```
 campus-food-app/
+├── backend/                # Node.js + Express + SQLite REST API server
+│   ├── server.js           # Express server with 19 API routes
+│   ├── database.js         # SQLite database schema & seed data
+│   ├── package.json        # Backend dependencies
+│   └── campus_food.db      # SQLite database (auto-generated on first run)
 ├── prototype/              # Web-based interactive prototype (HTML/CSS/JS)
-│   └── index.html          # Open in browser to demo the app
-├── flutter/                # Complete Flutter source code (42 files)
-│   ├── pubspec.yaml        # Dependencies configuration
+│   └── index.html          # Connected to backend API, with offline fallback
+├── flutter/                # Complete Flutter source code
+│   ├── pubspec.yaml        # Dependencies (http, shared_preferences, provider)
 │   ├── lib/
 │   │   ├── main.dart       # App entry point
-│   │   ├── firebase_options.dart  # Firebase platform config
 │   │   ├── models/         # 6 data models (food, stall, order, user, coupon, cart)
-│   │   ├── services/       # 6 services (firebase, auth, firestore, payment, notification, location)
+│   │   ├── services/       # 7 services (api, auth, firestore, payment, notification, location, firebase)
 │   │   ├── providers/      # 3 state providers (auth, cart, order)
 │   │   ├── screens/        # 17 screens (student + merchant)
 │   │   ├── widgets/        # 6 reusable widgets
 │   │   └── utils/          # Constants & theme
 ├── docs/                   # Documentation
 │   ├── requirements.html   # Software Requirements Specification (SRS)
-│   └── report.html         # Final project report
+│   ├── report.html         # Final project report
+│   ├── firebase-setup-guide.html
+│   ├── ide-setup-guide.html
+│   └── demo-guide.html
 ├── slides/                 # Presentation slides (HTML deck)
 │   └── index.html          # 15-slide presentation
-└── README.md              # This file
+└── README.md               # This file
 ```
 
 ## Quick Start
 
-### 1. View the Interactive Prototype
-Open `prototype/index.html` in any modern browser. The prototype simulates both the student and merchant app experiences with full interactivity.
+### 1. Start the Backend Server
+```bash
+cd backend
+npm install
+npm start
+```
+Server runs at http://localhost:3000. Database auto-initializes with seed data on first run.
 
-### 2. Run the Flutter App
+Default accounts:
+- **Student**: username `student`, password `123456`
+- **Merchant**: username `merchant`, password `123456`
+
+### 2. View the Interactive Prototype
+Open `prototype/index.html` in any modern browser. The prototype connects to the backend API automatically. If the backend is running, all data is live; if not, it falls back to built-in demo data.
+
+### 3. Run the Flutter App
 ```bash
 cd flutter
 flutter pub get
 flutter run
 ```
+The Flutter app connects to the backend API at `http://10.0.2.2:3000/api` (Android emulator). For iOS simulator, change the baseUrl in `lib/services/api_service.dart` to `http://localhost:3000/api`.
 
-### 3. View Documentation
+### 4. View Documentation
 - Requirements: Open `docs/requirements.html` in browser
 - Project Report: Open `docs/report.html` in browser
 
-### 4. View Presentation
+### 5. View Presentation
 Open `slides/index.html` in browser. Use arrow keys to navigate, `F` for fullscreen.
 
 ## Core Features
@@ -73,14 +93,45 @@ Open `slides/index.html` in browser. Use arrow keys to navigate, `F` for fullscr
 
 | Component | Technology |
 |-----------|-----------|
-| Frontend | Flutter (Android & iOS) |
-| Backend | Firebase Cloud Services |
-| Database | Cloud Firestore (real-time) |
-| Authentication | Firebase Auth |
-| Push Notification | Firebase Cloud Messaging (FCM) |
+| Mobile Frontend | Flutter (Android & iOS) |
+| Web Prototype | HTML5 + CSS3 + JavaScript |
+| Backend API | Node.js + Express |
+| Database | SQLite |
+| Authentication | JWT (JSON Web Token) + bcryptjs |
 | Payment | FPX + DuitNow QR (Touch n Go, GrabPay) |
-| Location | Google Maps API |
 | State Management | Provider |
+
+## API Endpoints
+
+### Authentication
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/auth/login` | User login (returns JWT) |
+| POST | `/api/auth/register` | User registration |
+| GET | `/api/auth/profile` | Get current user (requires Bearer token) |
+
+### Student
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/categories` | All food categories |
+| GET | `/api/stalls` | All stalls (optional `?category=`) |
+| GET | `/api/stalls/:id` | Single stall details |
+| GET | `/api/stalls/:id/foods` | Foods by stall |
+| GET | `/api/foods` | All foods (optional `?category=`, `?search=`, `?popular=true`) |
+| GET | `/api/foods/:id` | Single food details |
+| GET | `/api/coupons` | All coupons |
+| POST | `/api/orders` | Create order |
+| GET | `/api/orders` | User's orders |
+| PATCH | `/api/orders/:id/status` | Update order status |
+| GET | `/api/rewards` | User points & redeemable items |
+
+### Merchant
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/merchant/orders` | All orders (optional `?status=`) |
+| GET | `/api/merchant/dashboard` | Dashboard stats |
+| GET | `/api/merchant/sales` | 7-day sales data |
+| GET | `/api/merchant/top-selling` | Top-selling items |
 
 ## Color Theme
 - **Primary**: `#0B8457` (Halal Green)
