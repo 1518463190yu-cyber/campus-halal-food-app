@@ -1,0 +1,6 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Start Backend" type="NodeJSConfigurationType" factoryName="Node.js" path-to-js-file="server.js" application-parameters="" working-dir="$PROJECT_DIR$">
+    <envs />
+    <method v="2" />
+  </configuration>
+</component>
