@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDE 启动指南 - Campus Halal Food App</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f5f6f8;color:#1a1d29;line-height:1.8;padding:40px 20px}
+.container{max-width:860px;margin:0 auto;background:#fff;border-radius:16px;padding:40px;box-shadow:0 2px 20px rgba(0,0,0,.08)}
+h1{color:#0B8457;font-size:28px;margin-bottom:8px;border-bottom:3px solid #0B8457;padding-bottom:12px}
+h2{color:#0B8457;font-size:22px;margin-top:36px;margin-bottom:8px}
+h3{color:#1a1d29;font-size:18px;margin-top:24px;margin-bottom:8px}
+p{margin-bottom:12px}
+code{background:#f0f4f8;color:#0B8457;padding:2px 6px;border-radius:4px;font-size:14px;font-family:'Fira Code',Consolas,monospace}
+pre{background:#1a1d29;color:#e0e0e0;padding:16px;border-radius:10px;overflow-x:auto;font-size:13px;line-height:1.6;margin:12px 0}
+pre code{background:none;color:inherit;padding:0}
+.note{background:#E8F5EE;border-left:4px solid #0B8457;padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.warn{background:#FFF3E0;border-left:4px solid #F5A623;padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.tip{background:#E3F2FD;border-left:4px solid #2196F3;padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.step{display:flex;gap:12px;margin:12px 0;align-items:flex-start}
+.step .num{width:28px;height:28px;background:#0B8457;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;font-size:14px}
+.tab{display:inline-block;padding:6px 16px;border-radius:8px;font-weight:600;font-size:13px;margin-right:8px;cursor:pointer}
+.tab.vscode{background:#E3F2FD;color:#1976D2}
+.tab.idea{background:#E8F5EE;color:#0B8457}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th{background:#0B8457;color:#fff;padding:10px;text-align:left}
+td{padding:10px;border-bottom:1px solid #e5e7eb}
+.kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:2px 8px;font-family:monospace;font-size:13px;box-shadow:0 2px 0 #ccc}
+.shortcut{background:#f5f5f5;padding:10px;border-radius:8px;margin:8px 0;font-family:monospace}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>IDE 启动指南</h1>
+<p>本指南说明如何在 <strong>VS Code</strong> 和 <strong>IntelliJ IDEA / Android Studio</strong> 中打开和运行 Campus Halal Food App 项目。</p>
+
+<div class="note">
+<strong>前提条件：</strong>在打开项目之前，请确保已安装以下环境：
+<ul style="margin-top:8px;padding-left:20px">
+  <li><strong>Flutter SDK</strong> ≥ 3.0.0 — <a href="https://docs.flutter.dev/get-started/install">官方安装指南</a></li>
+  <li><strong>Dart SDK</strong> ≥ 3.0.0（随 Flutter 一起安装）</li>
+  <li><strong>Android Studio</strong>（包含 Android SDK）或 <strong>Xcode</strong>（仅 macOS，用于 iOS）</li>
+  <li>一个模拟器或真机设备</li>
+</ul>
+</div>
+
+<!-- ======================== VS Code ======================== -->
+<h2>一、在 VS Code 中启动</h2>
+
+<h3>1. 安装必要插件</h3>
+<div class="step"><div class="num">1</div><div>打开 VS Code，按 <span class="kbd">Ctrl+Shift+X</span>（Mac: <span class="kbd">Cmd+Shift+X</span>）打开扩展商店</div></div>
+<div class="step"><div class="num">2</div><div>搜索并安装 <strong>Flutter</strong> 扩展（会自动安装 Dart 扩展）</div></div>
+<div class="step"><div class="num">3</div><div>重启 VS Code</div></div>
+
+<h3>2. 打开项目</h3>
+<div class="step"><div class="num">1</div><div>打开 VS Code，按 <span class="kbd">Ctrl+O</span>（Mac: <span class="kbd">Cmd+O</span>）</div></div>
+<div class="step"><div class="num">2</div><div>选择项目根目录 <code>flutter/</code> 文件夹</div></div>
+<div class="step"><div class="num">3</div><div>VS Code 会自动检测到 Flutter 项目并分析依赖</div></div>
+
+<h3>3. 获取依赖</h3>
+<pre><code># 方法1：在 VS Code 终端运行（Ctrl + `）
+flutter pub get
+
+# 方法2：在 VS Code 中
+# Ctrl+Shift+P → 输入 "Dart: Get Packages" → 回车</code></pre>
+
+<h3>4. 运行项目</h3>
+<table>
+<tr><th>方式</th><th>操作</th></tr>
+<tr><td>F5 快捷键</td><td>按 <span class="kbd">F5</span> 即可启动调试模式（已配置好 launch.json）</td></tr>
+<tr><td>运行按钮</td><td>点击侧边栏 Run and Debug → 选择 "campus_food_app (Debug)"</td></tr>
+<tr><td>命令面板</td><td><span class="kbd">Ctrl+Shift+P</span> → "Flutter: Run" → 选择设备</td></tr>
+</table>
+
+<div class="tip">
+<strong>已预配置的运行选项</strong>（见 <code>.vscode/launch.json</code>）：
+<ul style="margin-top:8px;padding-left:20px">
+  <li><strong>campus_food_app (Debug)</strong> — 标准调试模式</li>
+  <li><strong>campus_food_app (Release)</strong> — 发布模式（性能优化）</li>
+  <li><strong>campus_food_app (Profile)</strong> — 性能分析模式</li>
+</ul>
+</div>
+
+<h3>5. 选择设备</h3>
+<div class="step"><div class="num">1</div><div>按 <span class="kbd">Ctrl+Shift+P</span> → 输入 "Flutter: Select Device"</div></div>
+<div class="step"><div class="num">2</div><div>选择目标设备：Android 模拟器 / iOS 模拟器 / 真机</div></div>
+<div class="step"><div class="num">3</div><div>右下角状态栏也会显示当前设备，点击可切换</div></div>
+
+<!-- ======================== IntelliJ IDEA ======================== -->
+<h2>二、在 IntelliJ IDEA / Android Studio 中启动</h2>
+
+<h3>1. 安装必要插件</h3>
+<div class="step"><div class="num">1</div><div>打开 IntelliJ IDEA 或 Android Studio</div></div>
+<div class="step"><div class="num">2</div><div>进入 Settings/Preferences → Plugins → 搜索 <strong>Flutter</strong></div></div>
+<div class="step"><div class="num">3</div><div>安装 Flutter 插件（会自动安装 Dart 插件）</div></div>
+<div class="step"><div class="num">4</div><div>重启 IDE</div></div>
+
+<h3>2. 打开项目</h3>
+<div class="step"><div class="num">1</div><div>File → Open → 选择 <code>flutter/</code> 文件夹</div></div>
+<div class="step"><div class="num">2</div><div>IDE 会识别为 Flutter 项目，弹出提示 "Get dependencies?" → 点击 <strong>Get dependencies</strong></div></div>
+<div class="step"><div class="num">3</div><div>等待 IDE 完成索引（底部状态栏会显示进度）</div></div>
+
+<h3>3. 获取依赖（如未自动获取）</h3>
+<pre><code># 在 IDE 内置终端中运行
+flutter pub get</code></pre>
+
+<h3>4. 运行项目</h3>
+<table>
+<tr><th>方式</th><th>操作</th></tr>
+<tr><td>运行按钮</td><td>顶部工具栏点击绿色 ▶ Run 按钮（配置名为 "main.dart"）</td></tr>
+<tr><td>右键运行</td><td>右键 <code>lib/main.dart</code> → Run 'main.dart'</td></tr>
+<tr><td>快捷键</td><td><span class="kbd">Shift+F10</span> 运行，<span class="kbd">Shift+F9</span> 调试</td></tr>
+</table>
+
+<div class="tip">
+<strong>已预配置的运行配置</strong>（见 <code>.idea/runConfigurations/</code>）：
+<ul style="margin-top:8px;padding-left:20px">
+  <li><strong>main.dart</strong> — 调试模式启动，带 <code>--dart-define=FLAVOR=dev</code></li>
+</ul>
+</div>
+
+<h3>5. 选择设备</h3>
+<div class="step"><div class="num">1</div><div>顶部工具栏设备下拉菜单中选择目标设备</div></div>
+<div class="step"><div class="num">2</div><div>如果没有设备，点击 "Open iOS Simulator" 或 "Open Android Emulator"</div></div>
+
+<!-- ======================== 首次运行 ======================== -->
+<h2>三、首次运行注意事项</h2>
+
+<div class="warn">
+<strong>⚠️ 重要：Firebase 配置</strong>
+<p>项目使用 Firebase 作为后端，首次运行前需要：</p>
+<ol style="margin-top:8px;padding-left:20px">
+  <li>在 <a href="https://console.firebase.google.com">Firebase Console</a> 创建项目</li>
+  <li>下载 <code>google-services.json</code> 放入 <code>android/app/</code> 目录</li>
+  <li>下载 <code>GoogleService-Info.plist</code> 放入 <code>ios/Runner/</code> 目录</li>
+  <li>在 Firebase Console 中启用 Authentication、Firestore、Cloud Messaging</li>
+</ol>
+<p>详见 <a href="firebase-setup-guide.html">Firebase 配置指南</a></p>
+</div>
+
+<h3>无 Firebase 时的临时运行方式</h3>
+<p>如果暂时不想配置 Firebase，可以修改 <code>lib/main.dart</code> 将 Firebase 初始化注释掉：</p>
+<pre><code>// 临时注释掉 Firebase 初始化
+// await FirebaseService.initialize();
+// await NotificationService().initialize();
+// await LocationService().getCurrentLocation();</code></pre>
+
+<p>然后在 <code>lib/services/firestore_service.dart</code> 中使用模拟数据代替 Firebase 调用。</p>
+
+<h3>Google Maps API Key</h3>
+<p>在以下位置替换为你的 API Key：</p>
+<pre><code>// android/app/src/main/AndroidManifest.xml
+android:value="YOUR_GOOGLE_MAPS_API_KEY"
+
+// ios/Runner/Info.plist
+&lt;string&gt;YOUR_GOOGLE_MAPS_API_KEY&lt;/string&gt;</code></pre>
+
+<!-- ======================== 常用快捷键 ======================== -->
+<h2>四、常用快捷键</h2>
+
+<table>
+<tr><th>操作</th><th>VS Code</th><th>IntelliJ IDEA</th></tr>
+<tr><td>运行</td><td><span class="kbd">F5</span></td><td><span class="kbd">Shift+F10</span></td></tr>
+<tr><td>调试</td><td><span class="kbd">F5</span>（Debug模式）</td><td><span class="kbd">Shift+F9</span></td></tr>
+<tr><td>Hot Reload</td><td><span class="kbd">Ctrl+S</span> 或 <span class="kbd">Ctrl+Shift+F5</span></td><td><span class="kbd">Ctrl+\</span> 或 <span class="kbd">Cmd+S</span></td></tr>
+<tr><td>Hot Restart</td><td><span class="kbd">Ctrl+Shift+F5</span></td><td><span class="kbd">Ctrl+R</span></td></tr>
+<tr><td>格式化代码</td><td><span class="kbd">Shift+Alt+F</span></td><td><span class="kbd">Ctrl+Alt+L</span></td></tr>
+<tr><td>快速修复</td><td><span class="kbd">Ctrl+.</span></td><td><span class="kbd">Alt+Enter</span></td></tr>
+<tr><td>跳转定义</td><td><span class="kbd">F12</span></td><td><span class="kbd">Ctrl+B</span></td></tr>
+<tr><td>命令面板</td><td><span class="kbd">Ctrl+Shift+P</span></td><td><span class="kbd">Ctrl+Shift+A</span></td></tr>
+</table>
+
+<!-- ======================== 项目结构 ======================== -->
+<h2>五、IDE 中项目结构预览</h2>
+<pre><code>flutter/
+├── .vscode/                 # VS Code 配置
+│   ├── launch.json           # 运行配置
+│   └── settings.json        # 编辑器设置
+├── .idea/                    # IntelliJ IDEA 配置
+│   └── runConfigurations/   # 运行配置
+├── android/                 # Android 平台代码
+│   ├── app/
+│   │   ├── build.gradle     # Gradle 构建配置
+│   │   └── src/main/
+│   │       ├── AndroidManifest.xml  # 权限与配置
+│   │       ├── kotlin/      # Kotlin 原生代码
+│   │       └── res/         # 资源文件
+│   ├── build.gradle
+│   └── settings.gradle
+├── ios/                     # iOS 平台代码
+│   └── Runner/
+│       ├── Info.plist       # iOS 配置与权限
+│       └── AppDelegate.swift
+├── lib/                     # Dart 源代码
+│   ├── main.dart            # 入口文件 ← 在 IDE 中运行此文件
+│   ├── models/              # 数据模型
+│   ├── services/            # 服务层
+│   ├── providers/           # 状态管理
+│   ├── screens/             # 页面
+│   ├── widgets/             # 组件
+│   └── utils/               # 工具
+├── test/                    # 测试代码
+├── web/                     # Web 平台
+├── pubspec.yaml             # 依赖配置
+└── analysis_options.yaml    # 代码规范</code></pre>
+
+<div class="note">
+<strong>💡 提示：</strong>项目已包含 <code>.vscode/</code> 和 <code>.idea/</code> 配置目录，两个 IDE 打开后会自动加载运行配置，无需手动设置。
+</div>
+
+</div>
+</body>
+</html>

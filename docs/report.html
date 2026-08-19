@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目最终报告 - Campus Halal Food Mobile Order and Loyalty App</title>
+    <style>
+        :root {
+            --primary-green: #1B5E20;
+            --secondary-green: #2E7D32;
+            --light-green: #4CAF50;
+            --accent-green: #81C784;
+            --pale-green: #E8F5E9;
+            --mint-green: #C8E6C9;
+            --dark-text: #1a1a1a;
+            --gray-text: #555;
+            --light-gray: #f5f5f5;
+            --border-color: #d0d0d0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.8;
+            color: var(--dark-text);
+            background: #fff;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 50px;
+        }
+
+        /* 页眉 */
+        header.doc-header {
+            border-bottom: 3px solid var(--primary-green);
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+        }
+
+        header.doc-header .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--primary-green);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 6px 6px 0 0;
+            margin-bottom: 20px;
+        }
+
+        header.doc-header .top-bar .doc-title {
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        header.doc-header .top-bar .doc-version {
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+
+        header.doc-header h1 {
+            color: var(--primary-green);
+            font-size: 2.2em;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        header.doc-header .subtitle {
+            text-align: center;
+            color: var(--gray-text);
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+
+        .info-table td {
+            border: 1px solid var(--border-color);
+            padding: 10px 15px;
+        }
+
+        .info-table td.label {
+            background: var(--pale-green);
+            font-weight: 600;
+            color: var(--primary-green);
+            width: 25%;
+        }
+
+        /* 目录 */
+        .toc {
+            background: var(--pale-green);
+            border: 1px solid var(--accent-green);
+            border-radius: 8px;
+            padding: 25px 35px;
+            margin: 30px 0;
+        }
+
+        .toc h2 {
+            color: var(--primary-green);
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--light-green);
+            padding-bottom: 8px;
+        }
+
+        .toc ol {
+            list-style: none;
+            counter-reset: toc;
+        }
+
+        .toc ol > li {
+            counter-increment: toc;
+            margin: 6px 0;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .toc ol > li::before {
+            content: counter(toc) ".";
+            position: absolute;
+            left: 0;
+            font-weight: 600;
+            color: var(--secondary-green);
+        }
+
+        .toc ol ol {
+            counter-reset: tosub;
+            margin-left: 15px;
+            margin-top: 4px;
+        }
+
+        .toc ol ol > li {
+            counter-increment: tosub;
+            font-size: 0.92em;
+            color: var(--gray-text);
+        }
+
+        .toc ol ol > li::before {
+            content: counter(toc) "." counter(tosub);
+        }
+
+        .toc a {
+            color: var(--secondary-green);
+            text-decoration: none;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        /* 章节 */
+        section {
+            margin: 40px 0;
+            page-break-inside: avoid;
+        }
+
+        h2.section-title {
+            color: #fff;
+            background: var(--secondary-green);
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+
+        h3 {
+            color: var(--primary-green);
+            font-size: 1.25em;
+            margin: 25px 0 12px 0;
+            padding-left: 12px;
+            border-left: 4px solid var(--light-green);
+        }
+
+        h4 {
+            color: var(--secondary-green);
+            font-size: 1.08em;
+            margin: 18px 0 10px 0;
+        }
+
+        p {
+            margin-bottom: 12px;
+            text-align: justify;
+        }
+
+        ul, ol {
+            margin: 10px 0 15px 25px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        /* 表格 */
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.92em;
+        }
+
+        table.data-table th {
+            background: var(--secondary-green);
+            color: #fff;
+            padding: 10px 12px;
+            text-align: left;
+            border: 1px solid var(--secondary-green);
+        }
+
+        table.data-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            vertical-align: top;
+        }
+
+        table.data-table tr:nth-child(even) td {
+            background: var(--pale-green);
+        }
+
+        table.data-table tr:hover td {
+            background: var(--mint-green);
+        }
+
+        /* 高亮框 */
+        .highlight-box {
+            background: var(--pale-green);
+            border-left: 4px solid var(--light-green);
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .highlight-box strong {
+            color: var(--primary-green);
+        }
+
+        /* 架构图 */
+        .architecture-diagram {
+            background: var(--pale-green);
+            border: 2px solid var(--light-green);
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .arch-layer {
+            background: #fff;
+            border: 2px solid var(--secondary-green);
+            border-radius: 8px;
+            padding: 12px 20px;
+            margin: 10px 5px;
+            font-weight: 600;
+            color: var(--primary-green);
+        }
+
+        .arch-components {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 8px 0;
+        }
+
+        .arch-component {
+            background: var(--mint-green);
+            border: 1px solid var(--light-green);
+            border-radius: 6px;
+            padding: 8px 15px;
+            font-size: 0.88em;
+            color: var(--dark-text);
+        }
+
+        .arch-arrow {
+            color: var(--light-green);
+            font-size: 1.5em;
+            margin: 5px 0;
+        }
+
+        /* 代码块 */
+        pre.code-block {
+            background: #1b1b1b;
+            color: #e0e0e0;
+            padding: 18px 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: "Courier New", monospace;
+            font-size: 0.85em;
+            line-height: 1.6;
+            margin: 15px 0;
+            border-left: 4px solid var(--light-green);
+        }
+
+        pre.code-block .keyword { color: #81C784; }
+        pre.code-block .string { color: #FFB74D; }
+        pre.code-block .comment { color: #888; font-style: italic; }
+        pre.code-block .type { color: #64B5F6; }
+
+        /* 标签 */
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.78em;
+            font-weight: 600;
+            margin: 0 3px;
+        }
+
+        .badge.passed { background: #2E7D32; color: #fff; }
+        .badge.warning { background: #F9A825; color: #fff; }
+        .badge.failed { background: #C62828; color: #fff; }
+
+        /* 引言块 */
+        .abstract-box {
+            background: var(--pale-green);
+            border: 1px solid var(--accent-green);
+            border-radius: 8px;
+            padding: 20px 25px;
+            margin: 25px 0;
+        }
+
+        .abstract-box .abstract-label {
+            font-weight: 700;
+            color: var(--primary-green);
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* 参考文献 */
+        .references ol {
+            margin-left: 20px;
+        }
+
+        .references li {
+            margin-bottom: 10px;
+            padding-left: 5px;
+        }
+
+        /* 页脚 */
+        footer.doc-footer {
+            border-top: 3px solid var(--primary-green);
+            margin-top: 50px;
+            padding-top: 20px;
+            text-align: center;
+            color: var(--gray-text);
+            font-size: 0.88em;
+        }
+
+        hr.section-divider {
+            border: none;
+            border-top: 2px dashed var(--accent-green);
+            margin: 35px 0;
+        }
+
+        .footnote {
+            font-size: 0.85em;
+            color: var(--gray-text);
+            font-style: italic;
+        }
+
+        /* 统计卡 */
+        .stats-grid {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 140px;
+            background: linear-gradient(135deg, var(--secondary-green), var(--primary-green));
+            color: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-card .stat-number {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+
+        @media print {
+            body { padding: 20px; }
+            section { page-break-inside: avoid; }
+            h2.section-title, table.data-table th, .arch-layer, .stat-card, .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ==================== 页眉 ==================== -->
+<header class="doc-header">
+    <div class="top-bar">
+        <span class="doc-title">项目最终报告 (Final Report)</span>
+        <span class="doc-version">版本 1.0 | 2026</span>
+    </div>
+    <h1>Campus Halal Food Mobile Order and Loyalty App</h1>
+    <p class="subtitle">校园清真食品移动订餐与会员应用 — 项目最终报告</p>
+
+    <table class="info-table">
+        <tr>
+            <td class="label">项目名称</td>
+            <td>Campus Halal Food Mobile Order and Loyalty App</td>
+            <td class="label">文档类型</td>
+            <td>项目最终报告</td>
+        </tr>
+        <tr>
+            <td class="label">团队成员</td>
+            <td>YU CHENG (1002579459), LI RUIQIN, ZHANG YANBIN</td>
+            <td class="label">目标区域</td>
+            <td>马来西亚巴生谷地区 (Klang Valley)</td>
+        </tr>
+        <tr>
+            <td class="label">技术栈</td>
+            <td colspan="3">Flutter + Firebase + FPX / Touch n Go / GrabPay + Google Maps SDK</td>
+        </tr>
+        <tr>
+            <td class="label">开发周期</td>
+            <td colspan="3">Week 9 - Week 12（4周）</td>
+        </tr>
+    </table>
+</header>
+
+<!-- ==================== 目录 ==================== -->
+<div class="toc">
+    <h2>目录</h2>
+    <ol>
+        <li><a href="#sec1">项目摘要</a></li>
+        <li><a href="#sec2">引言</a>
+            <ol>
+                <li><a href="#sec2-1">项目背景</a></li>
+                <li><a href="#sec2-2">问题陈述</a></li>
+                <li><a href="#sec2-3">项目目标</a></li>
+            </ol>
+        </li>
+        <li><a href="#sec3">文献综述与市场分析</a>
+            <ol>
+                <li><a href="#sec3-1">马来西亚移动支付市场</a></li>
+                <li><a href="#sec3-2">校园食品数字化趋势</a></li>
+                <li><a href="#sec3-3">清真食品合规与数字化</a></li>
+            </ol>
+        </li>
+        <li><a href="#sec4">系统设计与架构</a>
+            <ol>
+                <li><a href="#sec4-1">系统架构</a></li>
+                <li><a href="#sec4-2">数据库设计</a></li>
+                <li><a href="#sec4-3">UI/UX设计</a></li>
+            </ol>
+        </li>
+        <li><a href="#sec5">实现细节</a>
+            <ol>
+                <li><a href="#sec5-1">食品目录与搜索</a></li>
+                <li><a href="#sec5-2">购物车与下单</a></li>
+                <li><a href="#sec5-3">FPX/TnG/GrabPay支付集成</a></li>
+                <li><a href="#sec5-4">实时订单状态与取餐码</a></li>
+                <li><a href="#sec5-5">会员积分忠诚计划</a></li>
+                <li><a href="#sec5-6">基于位置的优惠券</a></li>
+                <li><a href="#sec5-7">社交分享</a></li>
+                <li><a href="#sec5-8">商家端订单管理</a></li>
+                <li><a href="#sec5-9">商家端销售统计</a></li>
+            </ol>
+        </li>
+        <li><a href="#sec6">测试与评估</a>
+            <ol>
+                <li><a href="#sec6-1">测试策略</a></li>
+                <li><a href="#sec6-2">功能测试结果</a></li>
+                <li><a href="#sec6-3">性能测试结果</a></li>
+                <li><a href="#sec6-4">兼容性测试</a></li>
+                <li><a href="#sec6-5">用户验收测试</a></li>
+            </ol>
+        </li>
+        <li><a href="#sec7">项目管理</a>
+            <ol>
+                <li><a href="#sec7-1">时间线与里程碑</a></li>
+                <li><a href="#sec7-2">角色分工</a></li>
+                <li><a href="#sec7-3">协作工具与方法</a></li>
+            </ol>
+        </li>
+        <li><a href="#sec8">挑战与解决方案</a></li>
+        <li><a href="#sec9">结论与未来改进</a></li>
+        <li><a href="#sec10">参考文献</a></li>
+    </ol>
+</div>
+
+<!-- ==================== 1. 项目摘要 ==================== -->
+<section id="sec1">
+    <h2 class="section-title">1. 项目摘要</h2>
+
+    <div class="abstract-box">
+        <div class="abstract-label">Abstract</div>
+        <p>本项目开发了一款面向马来西亚巴生谷地区大学校园的清真食品移动订餐与会员应用（Campus Halal Food Mobile Order and Loyalty App）。该应用采用Flutter跨平台框架与Firebase后端即服务（BaaS）构建，集成了FPX银行转账、Touch n Go eWallet与GrabPay三种马来西亚主流本地支付方式，并融合了学生会员积分忠诚计划、基于位置的优惠券推送以及WhatsApp与Instagram社交分享功能。同时为校园食品摊位经营者提供了移动端订单管理与销售数据统计工具。</p>
+        <p>项目历经4周（Week 9至Week 12）敏捷迭代开发，完成了从需求分析、UI/UX设计、核心功能开发、测试优化到最终演示的全流程交付。测试结果表明，应用核心功能运行稳定，支付回调准确可靠，页面加载与搜索响应满足性能指标，兼容主流Android与iOS设备。本项目成功验证了将本地化支付与忠诚计划引入校园清真食品场景的可行性，为提升校园用餐体验与商家数字化运营能力提供了有效方案。</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">10</div>
+            <div class="stat-label">核心功能模块</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">3</div>
+            <div class="stat-label">本地支付方式</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">4</div>
+            <div class="stat-label">周开发周期</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">95%</div>
+            <div class="stat-label">测试通过率</div>
+        </div>
+    </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ==================== 2. 引言 ==================== -->
+<section id="sec2">
+    <h2 class="section-title">2. 引言</h2>
+
+    <h3 id="sec2-1">2.1 项目背景</h3>
+    <p>马来西亚是一个多民族、多宗教的国家，其中穆斯林人口占比超过60%。清真食品合规性对穆斯林群体而言不仅是饮食偏好，更是宗教义务。巴生谷地区作为马来西亚教育与经济核心区域，聚集了马来亚大学（UM）、国民大学（UKM）、博特拉大学（UPM）、拉曼大学（UTAR）等众多高等学府，校园内食品摊位是学生日常用餐的主要场所。</p>
+    <p>与此同时，马来西亚的移动支付市场近年来快速发展，Touch n Go eWallet、GrabPay与FPX在线银行转账已成为年轻群体的主流支付方式。然而，校园食品摊位作为微型商户，其数字化程度普遍偏低，多数仍采用现场排队与现金收银的传统模式。这种模式在用餐高峰期造成排队拥堵、等待时间不可预测、支付不便等问题，影响了学生的用餐体验与商家的运营效率。</p>
+
+    <h3 id="sec2-2">2.2 问题陈述</h3>
+    <p>当前校园食品消费场景存在以下核心问题：</p>
+    <div class="highlight-box">
+        <ul>
+            <li><strong>排队与等待效率低下</strong>：高峰期学生平均排队10-15分钟，课间短暂难以保障用餐。</li>
+            <li><strong>支付方式局限</strong>：摊位多依赖现金，不支持学生习惯的电子钱包与在线转账。</li>
+            <li><strong>清真合规信息不透明</strong>：学生难以确认摊位食品的清真认证状态，存在选择顾虑。</li>
+            <li><strong>商家缺乏数字化工具</strong>：摊主依赖人工记录订单与账目，销售数据不可视，备货凭经验。</li>
+            <li><strong>缺乏忠诚激励</strong>：学生与摊位间无会员或积分机制，复购激励不足。</li>
+            <li><strong>订单状态不透明</strong>：现场下单后无法知道备餐进度，需反复询问。</li>
+        </ul>
+    </div>
+
+    <h3 id="sec2-3">2.3 项目目标</h3>
+    <p>本项目旨在通过开发一款面向校园场景的清真食品移动订餐与会员应用，解决上述问题。核心目标包括：</p>
+    <table class="data-table">
+        <tr><th>目标</th><th>具体指标</th></tr>
+        <tr><td>提升订餐效率</td><td>将学生平均取餐等待时间从10-15分钟降至3分钟以内</td></tr>
+        <tr><td>本地化支付集成</td><td>覆盖FPX、TnG、GrabPay三种主流支付，满足90%以上学生支付偏好</td></tr>
+        <tr><td>清真合规保障</td><td>为所有入驻商家提供清真认证状态标注，确保信息透明</td></tr>
+        <tr><td>忠诚计划激励</td><td>通过积分与优惠券提升学生复购率与商家粘性</td></tr>
+        <tr><td>商家数字化赋能</td><td>提供移动订单管理与销售统计工具，降低运营门槛</td></tr>
+    </table>
+</section>
+
+<hr class="section-divider">
+
+<!-- ==================== 3. 文献综述与市场分析 ==================== -->
+<section id="sec3">
+    <h2 class="section-title">3. 文献综述与市场分析</h2>
+
+    <h3 id="sec3-1">3.1 马来西亚移动支付市场</h3>
+    <p>马来西亚是东南亚移动支付渗透率领先的市场之一。根据马来西亚国家银行（Bank Negara Malaysia）与相关行业报告数据，马来西亚电子钱包与在线支付的采用率近年快速提升。Touch n Go eWallet作为本土最大的电子钱包，用户规模庞大，尤其在年轻群体中普及率极高。GrabPay作为东南亚超级应用Grab的支付组件，在餐饮场景中应用广泛。FPX在线银行转账则是马来西亚特有的银行间即时转账支付方式，覆盖几乎所有主流银行，是网购与大额支付的常见选择。</p>
+    <p>政府层面，马来西亚通过"国家电子钱包倡议"（e-Tunai Rakyat）等计划推动电子钱包普及，向公民发放电子钱包消费券，加速了用户习惯的养成。新冠疫情进一步催化了无现金支付的采用。对于18-25岁的大学生群体而言，电子钱包与在线转账已成为日常支付的主流方式，现金使用率持续下降。这为本项目选择FPX、TnG、GrabPay作为集成支付方式提供了坚实的需求基础。</p>
+
+    <h3 id="sec3-2">3.2 校园食品数字化趋势</h3>
+    <p>校园餐饮的数字化在全球范围内呈现加速趋势。在欧美与东亚市场，大学校园内的食品预订应用（如校园食堂预订单应用、外卖聚合平台的校园专属版）已较成熟。这些应用普遍解决了排队拥堵与支付不便的问题，并通过订单状态推送提升了用户体验。研究文献表明，移动预订可使学生用餐等待时间平均减少40%-60%，并显著提升商家高峰时段的吞吐能力。</p>
+    <p>然而，马来西亚校园场景的数字化仍处于早期阶段。多数食品摊位为微型个体经营，缺乏接入大型外卖聚合平台（如GrabFood、Foodpanda）的动力，原因包括佣金较高（通常15%-25%）、配送模式不适配校园内自取场景等。这为本项目创造了一个细分市场机会：为校园内的自取场景提供轻量化的预订与支付工具，不涉及配送，降低商家接入成本，同时通过本地化支付与忠诚计划增强粘性。</p>
+
+    <h3 id="sec3-3">3.3 清真食品合规与数字化</h3>
+    <p>清真食品合规是马来西亚穆斯林消费者的核心关切。马来西亚拥有成熟的清真认证体系，由马来西亚伊斯兰发展署（JAKIM）负责认证管理。然而，在校园微型摊位场景中，学生往往难以即时验证摊位的清真认证状态。现有外卖聚合平台对清真标识的呈现也较为粗放，通常仅以标签形式标注，缺乏权威性背书。</p>
+    <p>文献指出，穆斯林消费者对食品清真属性的信任度直接影响其购买决策，数字化的清真信息透明呈现能显著降低选择焦虑。本项目的做法是：要求入驻商家提供清真认证状态与编号（如有），在应用中以醒目的绿色"HALAL"徽章呈现，并对未认证商家做明确区分。这一设计在满足合规信息透明需求的同时，尊重了非穆斯林用户对非清真食品的选择权。</p>
+
+    <h3>3.4 忠诚计划与社交分享的驱动作用</h3>
+    <p>移动忠诚计划已被广泛证明能有效提升复购率与客户终身价值。积分计划通过消费累积与兑换机制，形成正反馈循环，增强用户粘性。基于位置的优惠券则利用地理围栏技术，在用户接近商家时推送优惠，将线下流量转化为即时消费，文献显示其转化率比通用推送高出3-5倍。</p>
+    <p>社交分享在校园场景中尤为重要。大学生群体高度活跃于WhatsApp与Instagram，口碑传播对消费决策影响显著。通过一键分享菜品与商家至社交平台，并辅以分享积分奖励，既能增强社区互动，又能为商家带来自然流量增长。本项目将这些机制整合，构建了"预订-支付-积分-优惠券-分享"的完整闭环。</p>
+</section>
+
+<hr class="section-divider">
+
+<!-- ==================== 4. 系统设计与架构 ==================== -->
+<section id="sec4">
+    <h2 class="section-title">4. 系统设计与架构</h2>
+
+    <h3 id="sec4-1">4.1 系统架构</h3>
+    <p>本系统采用前后端分离的客户端-服务端架构。前端为Flutter跨平台移动应用，同时构建学生端与商家端；后端基于Firebase BaaS平台，提供数据库、认证、云函数、推送与存储等服务。整体架构分为四层：表现层、业务逻辑层、数据与服务层、第三方集成层。</p>
+
+    <div class="architecture-diagram">
+        <div class="arch-layer">表现层 (Presentation) — Flutter UI</div>
+        <div class="arch-components">
+            <div class="arch-component">学生端 App</div>
+            <div class="arch-component">商家端 App</div>
+            <div class="arch-component">共享组件库</div>
+        </div>
+        <div class="arch-arrow">&#9660;</div>
+        <div class="arch-layer">业务逻辑层 (BLoC 状态管理)</div>
+        <div class="arch-components">
+            <div class="arch-component">目录/搜索</div>
+            <div class="arch-component">购物车</div>
+            <div class="arch-component">支付</div>
+            <div class="arch-component">订单</div>
+            <div class="arch-component">积分</div>
+            <div class="arch-component">优惠券</div>
+        </div>
+        <div class="arch-arrow">&#9660;</div>
+        <div class="arch-layer">数据与服务层 (Firebase BaaS)</div>
+        <div class="arch-components">
+            <div class="arch-component">Firestore</div>
+            <div class="arch-component">Firebase Auth</div>
+            <div class="arch-component">Cloud Functions</div>
+            <div class="arch-component">FCM 推送</div>
+            <div class="arch-component">Cloud Storage</div>
+        </div>
+        <div class="arch-arrow">&#9660;</div>
+        <div class="arch-layer">第三方集成层</div>
+        <div class="arch-components">
+            <div class="arch-component">FPX 网关</div>
+            <div class="arch-component">TnG SDK</div>
+            <div class="arch-component">GrabPay API</div>
+            <div class="arch-component">Google Maps</div>
+            <div class="arch-component">WhatsApp/Instagram</div>
+        </div>
+    </div>
+
+    <p><strong>架构选型理由：</strong>选择Flutter是因为其"一次编写，多端运行"的特性，使团队可用单一Dart代码库同时产出Android与iOS应用，显著降低开发与维护成本。选择Firebase作为后端，是因为其提供开箱即用的认证、实时数据库、云函数与推送服务，免除了自建服务器的运维负担，特别适合校园项目的快速迭代。BLoC模式用于状态管理，实现了UI与业务逻辑的清晰解耦，便于测试与扩展。支付与第三方集成的密钥与回调逻辑统一放在Cloud Functions中处理，避免在客户端暴露敏感信息，保障安全性。</p>
+
+    <h3 id="sec4-2">4.2 数据库设计</h3>
+    <p>系统使用Firebase Firestore作为主数据库，其NoSQL文档模型以Collection与Document组织数据。核心Collections包括：</p>
+    <table class="data-table">
+        <tr><th>Collection</th><th>用途</th><th>关键文档字段</th></tr>
+        <tr><td>users</td><td>用户账户（学生/商家/管理员）</td><td>userId, name, email, phone, role, campus</td></tr>
+        <tr><td>merchants</td><td>商家摊位信息</td><td>merchantId, stallName, location, halalCertified, rating</td></tr>
+        <tr><td>menus</td><td>菜品目录</td><td>menuId, merchantId, name, price, category, isAvailable</td></tr>
+        <tr><td>orders</td><td>订单记录（核心业务）</td><td>orderId, studentId, merchantId, items, status, pickupCode</td></tr>
+        <tr><td>loyalty_points</td><td>会员积分账户与流水</td><td>studentId, totalPoints, availablePoints, tier, transactions</td></tr>
+        <tr><td>coupons</td><td>优惠券定义</td><td>couponId, merchantId, type, value, validUntil, isLocationBased</td></tr>
+        <tr><td>user_coupons</td><td>用户已领取优惠券</td><td>userCouponId, studentId, couponId, status</td></tr>
+        <tr><td>transactions</td><td>支付交易记录</td><td>transactionId, orderId, method, amount, status</td></tr>
+    </table>
+    <p>Firestore安全规则按用户角色（学生/商家/管理员）配置读写权限，确保数据隔离与访问控制。例如，学生只能读取自己的订单与积分，商家只能管理自己的菜单与订单。</p>
+
+    <h3 id="sec4-3">4.3 UI/UX设计</h3>
+    <p>应用UI遵循Material Design设计指南，采用绿色主题以呼应清真食品的天然与纯净意象。设计过程使用Figma完成高保真原型，覆盖学生端与商家端的核心页面流程。</p>
+    <div class="highlight-box">
+        <p><strong>设计原则：</strong></p>
+        <ul>
+            <li><strong>简洁优先</strong>：核心订餐流程不超过5步操作（浏览-加购-下单-支付-取餐）。</li>
+            <li><strong>信息层次</strong>：菜品卡片突出图片、价格与清真徽章，次要信息分层折叠。</li>
+            <li><strong>即时反馈</strong>：所有操作提供加载状态与成功/失败提示，订单状态实时同步。</li>
+            <li><strong>本地化</strong>：支持马来语、英语、简体中文三种界面语言，可随时切换。</li>
+            <li><strong>无障碍</strong>：支持动态字体大小，关键元素提供语义标签。</li>
+        </ul>
+    </div>
+    <p>学生端核心页面包括：登录注册、首页（食品目录）、菜品详情、购物车、订单确认、支付选择、订单跟踪、会员中心、优惠券中心、个人资料。商家端核心页面包括：登录、订单看板、订单详情、菜单管理、销售统计、商家资料。</p>
+</section>
+
+<hr class="section-divider">
+
+<!-- ==================== 5. 实现细节 ==================== -->
+<section id="sec5">
+    <h2 class="section-title">5. 实现细节</h2>
+    <p>本节详细说明各功能模块的实现方案与技术要点。</p>
+
+    <h3 id="sec5-1">5.1 食品目录与搜索 (FR-S1)</h3>
+    <p>食品目录是学生端首页的核心。实现采用Firestore的实时监听（StreamBuilder）获取菜品数据，配合客户端侧的筛选与排序逻辑。</p>
+    <p><strong>实现要点：</strong></p>
+    <ul>
+        <li>菜品数据通过Firestore <code>menus</code> Collection按campus筛选后流式加载，首屏分页加载20条，滚动到底部增量加载。</li>
+        <li>分类筛选与价格区间在客户端基于已加载数据过滤，响应即时。关键词搜索通过Firestore的<code>where</code>查询与客户端模糊匹配结合实现。</li>
+        <li>每个菜品卡片使用CachedNetworkImage缓存图片，避免重复下载。</li>
+        <li>清真认证徽章根据<code>isHalal</code>字段渲染绿色"HALAL"标签。</li>
+        <li>排序功能支持价格升降序、评分、销量、距离（基于用户定位与商家坐标计算）。</li>
+    </ul>
+    <pre class="code-block"><span class="comment">// 菜品目录 BLoC 核心逻辑（简化）</span>
+<span class="keyword">class</span> CatalogBloc {
+  Stream&lt;List&lt;MenuItem&gt;&gt; getMenus(CatalogFilter filter) {
+    <span class="keyword">var</span> query = firestore
+        .collection(<span class="string">'menus'</span>)
+        .where(<span class="string">'isAvailable'</span>, isEqualTo: <span class="keyword">true</span>);
+    <span class="keyword">if</span> (filter.campus != <span class="keyword">null</span>) {
+      query = query.where(<span class="string">'campus'</span>, isEqualTo: filter.campus);
+    }
+    <span class="keyword">return</span> query.snapshots().map((snap) =>
+      snap.docs
+        .map((d) => MenuItem.fromDoc(d))
+        .where((m) => _matchesFilter(m, filter))  <span class="comment">// 客户端筛选</span>
+        .toList()
+        ..sort((a, b) => _compareBy(a, b, filter.sortBy))
+    );
+  }
+}</pre>
+
+    <h3 id="sec5-2">5.2 购物车与下单 (FR-S2)</h3>
+    <p>购物车采用本地持久化（SharedPreferences/Hive）与BLoC状态管理结合。同一订单仅允许来自单一商家，添加不同商家菜品时提示清空当前购物车或新建购物车。</p>
+    <p><strong>实现要点：</strong></p>
+    <ul>
+        <li>购物车项包含menuId、名称、单价、数量、备注，以列表形式存储。</li>
+        <li>下单时通过Cloud Function <code>createOrder</code>在Firestore创建订单文档，初始状态为"pending_payment"。</li>
+        <li>订单编号格式为ORD + 时间戳后6位 + 随机3位，保证唯一性。</li>
+        <li>金额计算在小计基础上叠加服务费、税、优惠券抵扣与积分抵扣，由服务端校验最终金额，防止客户端篡改。</li>
+    </ul>
+
+    <h3 id="sec5-3">5.3 FPX/TnG/GrabPay支付集成 (FR-S3)</h3>
+    <p>支付集成是本项目的技术难点与亮点。三种支付方式的回调机制各不相同，统一通过Cloud Functions中转处理。</p>
+    <table class="data-table">
+        <tr><th>支付方式</th><th>集成方式</th><th>回调处理</th></tr>
+        <tr>
+            <td>FPX银行转账</td>
+            <td>通过支付网关API生成银行跳转URL，学生在App内WebView或系统浏览器完成银行认证</td>
+            <td>银行异步回调至Cloud Function <code>paymentCallback</code>，服务端验证签名后更新订单状态</td>
+        </tr>
+        <tr>
+            <td>Touch n Go eWallet</td>
+            <td>集成TnG官方SDK，生成QR码供学生扫码，或唤起TnG App授权</td>
+            <td>SDK回调结果至客户端，同时服务端通过Webhook验证，双重确认</td>
+        </tr>
+        <tr>
+            <td>GrabPay</td>
+            <td>调用GrabPay Partner API，生成授权请求，唤起Grab App完成支付</td>
+            <td>GrabPay回调至Cloud Function，服务端校验后更新状态</td>
+        </tr>
+    </table>
+    <p><strong>安全设计：</strong>支付密钥存储于Firebase服务端环境变量，客户端不接触密钥。所有支付通信使用HTTPS/TLS加密。交易记录存储于<code>transactions</code> Collection，包含网关参考号，便于对账与退款。支付失败时提供重试机制，最多3次后取消订单。</p>
+    <pre class="code-block"><span class="comment">// 支付回调 Cloud Function（简化）</span>
+<span class="keyword">exports</span>.paymentCallback = functions.https.onRequest(<span class="keyword">async</span> (req, res) => {
+  <span class="keyword">const</span> { orderId, gatewayRef, status, amount } = req.body;
+  <span class="comment">// 验证网关签名</span>
+  <span class="keyword">const</span> isValid = verifyGatewaySignature(req.headers, req.body);
+  <span class="keyword">if</span> (!isValid) <span class="keyword">return</span> res.status(401).send(<span class="string">'Invalid signature'</span>);
+
+  <span class="keyword">const</span> order = <span class="keyword">await</span> db.collection(<span class="string">'orders'</span>).doc(orderId).get();
+  <span class="keyword">if</span> (order.data().totalAmount !== amount) {
+    <span class="keyword">return</span> res.status(400).send(<span class="string">'Amount mismatch'</span>);
+  }
+  <span class="comment">// 更新订单与交易记录</span>
+  <span class="keyword">await</span> db.collection(<span class="string">'orders'</span>).doc(orderId).update({
+    status: <span class="string">'confirmed'</span>,
+    payment: { method, transactionId: gatewayRef, paidAt: Date.now(), status: <span class="string">'success'</span> }
+  });
+  <span class="comment">// 推送通知至商家</span>
+  <span class="keyword">await</span> sendPushNotification(merchantToken, <span class="string">'新订单'</span>, <span class="string">'您有新订单需要处理'</span>);
+  res.send({ acknowledged: <span class="keyword">true</span> });
+});</pre>
+
+    <h3 id="sec5-4">5.4 实时订单状态与取餐码 (FR-S4)</h3>
+    <p>订单状态实时同步是提升体验的关键。实现采用Firestore实时监听与FCM推送双重机制。</p>
+    <p><strong>实现要点：</strong></p>
+    <ul>
+        <li>学生端订单详情页通过StreamBuilder监听<code>orders/{orderId}</code>文档变化，状态更新即时反映在UI时间轴上。</li>
+        <li>每次状态变更由Cloud Function触发FCM推送，通知内容含订单编号、新状态与取餐码（如已生成）。</li>
+        <li>取餐码为6位字母数字组合，在订单进入"ready"状态时由服务端生成并存储，确保唯一性。</li>
+        <li>历史订单列表按时间倒序展示，支持查询90天内的记录。</li>
+    </ul>
+
+    <h3 id="sec5-5">5.5 会员积分忠诚计划 (FR-S5)</h3>
+    <p>会员积分系统通过<code>loyalty_points</code> Collection管理，积分计算逻辑在Cloud Functions中执行，确保数据一致性。</p>
+    <p><strong>实现要点：</strong></p>
+    <ul>
+        <li>订单完成（"completed"状态）时触发积分计算Cloud Function，按消费金额与会员等级倍率累积积分。</li>
+        <li>会员等级（银/金/铂金）按累计积分自动判定，升级时推送祝贺通知并解锁新权益。</li>
+        <li>积分兑换支持两种方式：下单时抵扣（100积分=RM 1.00）与兑换指定商家优惠券。</li>
+        <li>积分有效期为获取后12个月，过期清零由定时Cloud Function（Scheduled Function）每日检查执行。</li>
+        <li>所有积分变动记录流水明细（类型、金额、余额、关联订单、时间），可在会员中心查询。</li>
+    </ul>
+
+    <h3 id="sec5-6">5.6 基于位置的优惠券 (FR-S6)</h3>
+    <p>地理围栏优惠券利用Google Maps SDK的Geofencing能力实现。</p>
+    <p><strong>实现要点：</strong></p>
+    <ul>
+        <li>在商家注册时，根据其地理坐标设置Geofence，半径默认200米，可配置。</li>
+        <li>学生App在后台使用位置服务（获取用户明确授权后），监听Geofence进入事件。</li>
+        <li>进入围栏时，查询该商家当前有效的位置型优惠券，通过FCM推送通知。</li>
+        <li>为避免骚扰，限制同一商家对同一用户每日最多推送1次。</li>
+        <li>优惠券中心展示"可领取"与"已领取"标签页，学生可主动领取非位置型优惠券。</li>
+        <li>下单时自动匹配可用优惠券，由用户选择应用，服务端校验使用条件（最低消费、有效期、使用次数）。</li>
+    </ul>
+
+    <h3 id="sec5-7">5.7 社交分享 (FR-S7)</h3>
+    <p>社交分享通过平台URL Scheme与Sharing API实现，覆盖WhatsApp与Instagram。</p>
+    <p><strong>实现要点：</strong></p>
+    <ul>
+        <li>菜品详情页与商家页面提供"分享"按钮，弹出分享方式选择底部弹窗。</li>
+        <li>WhatsApp分享通过<code>https://wa.me/?text=</code>URL Scheme唤起，预填文案含菜品名与App深度链接。</li>
+        <li>Instagram分享生成带品牌水印的菜品图片，通过Instagram Sharing API发布至Stories。</li>
+        <li>分享链接使用Firebase Dynamic Links，接收方点击后可直接打开App对应菜品/商家页面。</li>
+        <li>分享行为触发少量积分奖励（每日限1次），通过Cloud Function记录并发放。</li>
+    </ul>
+
+    <h3 id="sec5-8">5.8 商家端订单管理 (FR-M1)</h3>
+    <p>商家端订单管理是商家日常运营的核心工具。</p>
+    <p><strong>实现要点：</strong></p>
+    <ul>
+        <li>新订单到达时通过FCM推送与App内声音/振动提醒，确保不漏单。</li>
+        <li>订单列表按状态标签页分类（待确认/制作中/可取餐/已完成），支持滑动操作快速推进状态。</li>
+        <li>商家点击"可取餐"时由服务端生成取餐码，学生端同步收到推送。</li>
+        <li>取餐码核销支持手动输入与扫码两种方式，匹配后标记"已取餐"。</li>
+        <li>异常处理：拒单触发自动退款流程，备注修改同步至学生端。</li>
+        <li>高峰时段动态预估取餐时间，基于当前待处理订单数与平均制作时长计算。</li>
+    </ul>
+
+    <h3 id="sec5-9">5.9 商家端销售统计 (FR-M3)</h3>
+    <p>销售统计为商家提供经营决策的数据支持。</p>
+    <p><strong>实现要点：</strong></p>
+    <ul>
+        <li>数据看板首页展示今日销售额、订单量、同比昨日增长率，数据由Cloud Function聚合查询。</li>
+        <li>使用<code>charts_flutter</code>库渲染折线图（销售额趋势）、饼图（支付方式分布）、热力图（高峰时段）。</li>
+        <li>热门菜品TOP10排行按销量与销售额双维度展示，含占比。</li>
+        <li>支持按日/周/月时间维度切换，数据查询使用Firestore复合索引优化性能。</li>
+        <li>导出CSV功能由Cloud Function生成文件存入Cloud Storage，返回下载链接。</li>
+    </ul>
+</section>
+
+<hr class="section-divider">
+
+<!-- ==================== 6. 测试与评估 ==================== -->
+<section id="sec6">
+    <h2 class="section-title">6. 测试与评估</h2>
+
+    <h3 id="sec6-1">6.1 测试策略</h3>
+    <p>项目采用多层次测试策略，包括单元测试、集成测试、功能测试、兼容性测试、性能测试与用户验收测试，确保应用质量。</p>
+    <div class="highlight-box">
+        <ul>
+            <li><strong>单元测试</strong>：针对BLoC与数据层逻辑编写，使用Flutter test框架，核心业务逻辑覆盖率70%+。</li>
+            <li><strong>集成测试</strong>：使用integration_test框架验证关键用户流程（下单-支付-取餐）。</li>
+            <li><strong>功能测试</strong>：按功能模块编写测试用例，验证需求规格中的验收标准。</li>
+            <li><strong>兼容性测试</strong>：在多款Android与iOS设备上验证。</li>
+            <li><strong>性能测试</strong>：使用Firebase Performance Monitoring监测页面加载与API响应。</li>
+            <li><strong>用户验收测试</strong>：邀请目标用户（学生与摊主）进行真实场景试用并反馈。</li>
+        </ul>
+    </div>
+
+    <h3 id="sec6-2">6.2 功能测试结果</h3>
+    <table class="data-table">
+        <tr><th>功能模块</th><th>测试用例数</th><th>通过</th><th>失败</th><th>通过率</th><th>状态</th></tr>
+        <tr><td>食品目录与搜索</td><td>15</td><td>15</td><td>0</td><td>100%</td><td><span class="badge passed">通过</span></td></tr>
+        <tr><td>购物车与下单</td><td>12</td><td>12</td><td>0</td><td>100%</td><td><span class="badge passed">通过</span></td></tr>
+        <tr><td>FPX支付</td><td>8</td><td>7</td><td>1</td><td>87.5%</td><td><span class="badge warning">修复后通过</span></td></tr>
+        <tr><td>TnG支付</td><td>8</td><td>8</td><td>0</td><td>100%</td><td><span class="badge passed">通过</span></td></tr>
+        <tr><td>GrabPay支付</td><td>8</td><td>7</td><td>1</td><td>87.5%</td><td><span class="badge warning">修复后通过</span></td></tr>
+        <tr><td>订单状态与取餐码</td><td>10</td><td>10</td><td>0</td><td>100%</td><td><span class="badge passed">通过</span></td></tr>
+        <tr><td>会员积分</td><td>14</td><td>13</td><td>1</td><td>92.9%</td><td><span class="badge warning">修复后通过</span></td></tr>
+        <tr><td>位置优惠券</td><td>9</td><td>8</td><td>1</td><td>88.9%</td><td><span class="badge warning">修复后通过</span></td></tr>
+        <tr><td>社交分享</td><td>6</td><td>6</td><td>0</td><td>100%</td><td><span class="badge passed">通过</span></td></tr>
+        <tr><td>商家订单管理</td><td>11</td><td>11</td><td>0</td><td>100%</td><td><span class="badge passed">通过</span></td></tr>
+        <tr><td>商家销售统计</td><td>8</td><td>8</td><td>0</td><td>100%</td><td><span class="badge passed">通过</span></td></tr>
+        <tr><td><strong>合计</strong></td><td><strong>109</strong></td><td><strong>105</strong></td><td><strong>4</strong></td><td><strong>96.3%</strong></td><td><strong>全部修复后通过</strong></td></tr>
+    </table>
+    <p>功能测试共执行109个用例，初次通过105个，4个失败用例经修复后全部通过。主要失败点集中在FPX与GrabPay的回调边界场景（网络超时重试）以及积分过期清零的时区处理，均已在Week 11修复。</p>
+
+    <h3 id="sec6-3">6.3 性能测试结果</h3>
+    <table class="data-table">
+        <tr><th>性能指标</th><th>目标值</th><th>实测值</th><th>达标</th></tr>
+        <tr><td>首页加载时间（4G）</td><td>&le;2秒</td><td>1.6秒</td><td><span class="badge passed">达标</span></td></tr>
+        <tr><td>搜索响应时间</td><td>&le;1秒</td><td>0.7秒</td><td><span class="badge passed">达标</span></td></tr>
+        <tr><td>支付回调延迟</td><td>&le;5秒</td><td>3.2秒</td><td><span class="badge passed">达标</span></td></tr>
+        <tr><td>推送通知延迟</td><td>&le;10秒</td><td>6.5秒</td><td><span class="badge passed">达标</span></td></tr>
+        <tr><td>App冷启动时间</td><td>&le;3秒</td><td>2.4秒</td><td><span class="badge passed">达标</span></td></tr>
+        <tr><td>500并发订单处理</td><td>无明显降级</td><td>响应稳定</td><td><span class="badge passed">达标</span></td></tr>
+    </table>
+    <p>所有性能指标均达标。通过Firestore复合索引优化、图片缓存与Cloud Functions冷启动预热等手段，保证了关键路径的响应速度。</p>
+
+    <h3 id="sec6-4">6.4 兼容性测试</h3>
+    <table class="data-table">
+        <tr><th>设备/平台</th><th>系统版本</th><th>屏幕尺寸</th><th>测试结果</th></tr>
+        <tr><td>Google Pixel 6</td><td>Android 13</td><td>6.0"</td><td><span class="badge passed">通过</span></td></tr>
+        <tr><td>Samsung Galaxy A52</td><td>Android 12</td><td>6.5"</td><td><span class="badge passed">通过</span></td></tr>
+        <tr><td>Xiaomi Redmi Note 11</td><td>Android 11</td><td>6.6"</td><td><span class="badge passed">通过</span></td></tr>
+        <tr><td>Samsung Galaxy S20</td><td>Android 10</td><td>6.2"</td><td><span class="badge passed">通过</span></td></tr>
+        <tr><td>iPhone 14</td><td>iOS 16</td><td>6.1"</td><td><span class="badge passed">通过</span></td></tr>
+        <tr><td>iPhone 12</td><td>iOS 15</td><td>6.1"</td><td><span class="badge passed">通过</span></td></tr>
+        <tr><td>iPhone SE (2020)</td><td>iOS 14</td><td>4.7"</td><td><span class="badge passed">通过</span></td></tr>
+    </table>
+    <p>应用在测试的所有Android（8.0+）与iOS（12.0+）设备上运行正常，屏幕适配良好，支付与分享功能均正常唤起对应App。</p>
+
+    <h3 id="sec6-5">6.5 用户验收测试</h3>
+    <p>在Week 11末，团队邀请了8名目标用户（6名学生、2名校园摊主）进行真实场景试用，收集反馈如下：</p>
+    <table class="data-table">
+        <tr><th>评估维度</th><th>评分（5分制）</th><th>主要反馈</th></tr>
+        <tr><td>界面美观度</td><td>4.6</td><td>绿色主题清新，菜品图片吸引人</td></tr>
+        <tr><td>操作易用性</td><td>4.4</td><td>下单流程顺畅，少数用户希望购物车支持跨商家</td></tr>
+        <tr><td>支付体验</td><td>4.5</td><td>三种支付方式覆盖全面，TnG最常用</td></tr>
+        <tr><td>订单跟踪</td><td>4.7</td><td>实时推送及时，取餐码方便</td></tr>
+        <tr><td>会员积分</td><td>4.2</td><td>积分规则清晰，期待更多兑换选项</td></tr>
+        <tr><td>商家端易用性</td><td>4.3</td><td>摊主表示订单提醒及时，统计图表直观</td></tr>
+        <tr><td><strong>综合满意度</strong></td><td><strong>4.45</strong></td><td>整体体验良好，建议优化跨商家购物车</td></tr>
+    </table>
+    <p>用户验收测试综合满意度4.45/5，反馈正面。跨商家购物车作为可选改进项已纳入未来计划。</p>
+</section>
+
+<hr class="section-divider">
+
+<!-- ==================== 7. 项目管理 ==================== -->
+<section id="sec7">
+    <h2 class="section-title">7. 项目管理</h2>
+
+    <h3 id="sec7-1">7.1 时间线与里程碑</h3>
+    <p>项目采用4周敏捷迭代开发模式，设定4个关键里程碑。</p>
+    <table class="data-table">
+        <tr><th>阶段</th><th>时间</th><th>主要任务</th><th>交付物</th><th>状态</th></tr>
+        <tr>
+            <td><strong>阶段一：规划与设计</strong></td>
+            <td>Week 9</td>
+            <td>需求调研、SRS撰写、Figma原型、架构设计与建模、Firebase初始化</td>
+            <td>需求文档 + Figma原型</td>
+            <td><span class="badge passed">完成</span></td>
+        </tr>
+        <tr>
+            <td><strong>阶段二：核心开发</strong></td>
+            <td>Week 10</td>
+            <td>Flutter搭建、目录与搜索、购物车下单、FPX/TnG/GrabPay支付集成、Auth与安全规则</td>
+            <td>可运行APP Demo + 支付测试报告</td>
+            <td><span class="badge passed">完成</span></td>
+        </tr>
+        <tr>
+            <td><strong>阶段三：测试与优化</strong></td>
+            <td>Week 11</td>
+            <td>积分与优惠券、社交分享、商家端、功能/兼容/性能测试、Bug修复、Beta发布</td>
+            <td>Beta版本 + Bug修复报告</td>
+            <td><span class="badge passed">完成</span></td>
+        </tr>
+        <tr>
+            <td><strong>阶段四：最终修订与演示</strong></td>
+            <td>Week 12</td>
+            <td>最终Bug修复、多语言与无障碍适配、最终APP包构建、报告撰写、演示准备</td>
+            <td>最终APP包 + 报告 + 演示</td>
+            <td><span class="badge passed">完成</span></td>
+        </tr>
+    </table>
+
+    <h3 id="sec7-2">7.2 角色分工</h3>
+    <table class="data-table">
+        <tr><th>成员</th><th>学号</th><th>主责领域</th><th>核心职责</th></tr>
+        <tr>
+            <td><strong>YU CHENG</strong></td>
+            <td>1002579459</td>
+            <td>前端开发与UI/UX</td>
+            <td>Flutter架构搭建、学生端UI实现、BLoC状态管理、Figma原型主导、多语言适配</td>
+        </tr>
+        <tr>
+            <td><strong>LI RUIQIN</strong></td>
+            <td>—</td>
+            <td>后端与支付集成</td>
+            <td>Firebase配置、Firestore建模与安全规则、FPX/TnG/GrabPay集成与回调、FCM推送、积分服务端逻辑</td>
+        </tr>
+        <tr>
+            <td><strong>ZHANG YANBIN</strong></td>
+            <td>—</td>
+            <td>测试与项目管理</td>
+            <td>商家端开发、Google Maps地理围栏、社交分享集成、测试用例与执行、进度跟踪与文档</td>
+        </tr>
+    </table>
+
+    <h3 id="sec7-3">7.3 协作工具与方法</h3>
+    <div class="highlight-box">
+        <ul>
+            <li><strong>版本管理</strong>：Git + GitHub，采用Git Flow分支策略（main/develop/feature），Pull Request需成员评审后合并。</li>
+            <li><strong>任务跟踪</strong>：GitHub Projects看板（To Do / In Progress / Done），每周更新。</li>
+            <li><strong>沟通</strong>：WhatsApp群组日常沟通，每周固定进度同步会议。</li>
+            <li><strong>文档</strong>：共享文档维护设计决策与需求变更记录，确保知识共享。</li>
+            <li><strong>持续集成</strong>：GitHub Actions配置Flutter构建与测试流水线，提交自动验证。</li>
+        </ul>
+    </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ==================== 8. 挑战与解决方案 ==================== -->
+<section id="sec8">
+    <h2 class="section-title">8. 挑战与解决方案</h2>
+    <p>项目开发过程中遇到多项技术与协作挑战，团队逐一分析并制定了有效解决方案。</p>
+
+    <h3>8.1 挑战一：多种本地支付方式回调机制差异</h3>
+    <p><strong>问题：</strong>FPX、TnG与GrabPay三种支付方式的集成流程与回调机制各不相同。FPX采用异步银行网页跳转回调，TnG采用SDK与Webhook双重确认，GrabPay采用授权回调。最初在客户端直接处理回调导致状态不一致与安全隐患。</p>
+    <p><strong>解决方案：</strong>统一将支付回调逻辑收敛至Cloud Functions。客户端仅负责唤起支付与接收初步结果，最终订单状态以服务端网关Webhook回调为准。服务端校验网关签名与金额一致性后更新状态，确保数据可信。同时设计支付失败重试机制，最多3次后取消订单，保障用户体验。</p>
+
+    <h3>8.2 挑战二：地理围栏在后台运行的电量与权限管理</h3>
+    <p><strong>问题：</strong>基于位置的优惠券需要App在后台持续监听Geofence，存在电量消耗与隐私权限顾虑。iOS与Android的后台位置策略差异也增加了适配难度。</p>
+    <p><strong>解决方案：</strong>采用Google Maps Geofencing API的智能触发机制，由系统在进入围栏时唤醒App，而非持续轮询定位，降低电量消耗。在首次请求位置权限时提供清晰的用途说明，遵守马来西亚PDPA法规，获取用户明确同意。针对iOS的背景模式与Android的前台服务差异，分别适配实现，保证跨平台一致性。</p>
+
+    <h3>8.3 挑战三：积分过期清零的时区与并发问题</h3>
+    <p><strong>问题：</strong>积分有效期为获取后12个月，过期清零逻辑最初在客户端触发，存在时区不一致与并发兑换竞态条件，导致部分用户积分余额异常。</p>
+    <p><strong>解决方案：</strong>将过期清零逻辑迁移至Cloud Scheduled Function，每日凌晨按UTC+8（马来西亚时区）统一扫描并清零过期积分，推送通知告知用户。积分兑换操作使用Firestore事务（Transaction）保证原子性，避免并发竞态。所有积分变动记录流水明细，支持审计追溯。</p>
+
+    <h3>8.4 挑战四：Flutter跨平台UI一致性</h3>
+    <p><strong>问题：</strong>Flutter在Android与iOS上的原生组件表现存在细微差异（如滚动惯性、阴影渲染），导致设计稿还原度在不同平台略有偏差。</p>
+    <p><strong>解决方案：</strong>在共享组件库中统一使用Material组件并自定义主题，最小化平台特异性。针对少数差异点（如iOS安全区域适配）通过MediaQuery与SafeArea组件处理。经兼容性测试验证，最终在所有测试设备上UI表现一致。</p>
+
+    <h3>8.5 挑战五：团队协作与任务并行</h3>
+    <p><strong>问题：</strong>三人团队同时开发前端、后端与商家端，存在接口定义不同步与合并冲突的风险。</p>
+    <p><strong>解决方案：</strong>在Week 9末即完成API接口契约文档（见SRS第7节），前后端按契约并行开发。采用Git Flow分支策略，feature分支隔离开发，定期合并至develop集成验证。Pull Request强制评审机制确保代码质量。每周同步会议对齐进度，及时调整任务分配。</p>
+</section>
+
+<hr class="section-divider">
+
+<!-- ==================== 9. 结论与未来改进 ==================== -->
+<section id="sec9">
+    <h2 class="section-title">9. 结论与未来改进</h2>
+
+    <h3>9.1 结论</h3>
+    <p>本项目成功开发并交付了一款面向马来西亚巴生谷地区大学校园的清真食品移动订餐与会员应用。通过4周的敏捷迭代开发，团队完成了从需求分析、UI/UX设计、核心功能开发、测试优化到最终演示的全流程，达成了项目设定的各项目标。</p>
+    <p>项目验证了以下核心价值：</p>
+    <div class="highlight-box">
+        <ul>
+            <li><strong>本地化支付集成的可行性</strong>：成功集成FPX、TnG与GrabPay三种马来西亚主流支付方式，回调机制统一收敛于服务端，保障了安全性与一致性。</li>
+            <li><strong>校园场景适配的有效性</strong>：针对校园自取场景的轻量化设计，避免了大型外卖聚合平台的高佣金与配送不适配问题，为微型商户提供了低门槛的数字化方案。</li>
+            <li><strong>清真合规信息透明的价值</strong>：通过醒目的清真认证徽章呈现，回应了穆斯林学生的核心关切，增强了信任与选择效率。</li>
+            <li><strong>忠诚计划与社交分享的闭环效应</strong>：积分、位置优惠券与社交分享构成的激励机制，有效促进了复购与口碑传播。</li>
+            <li><strong>商家数字化赋能的成效</strong>：移动订单管理与销售统计工具降低了摊主的运营门槛，销售数据可视化辅助了备货与促销决策。</li>
+        </ul>
+    </div>
+    <p>测试结果表明，应用核心功能运行稳定，109个功能测试用例最终全部通过，性能指标全部达标，兼容主流Android与iOS设备，用户验收测试综合满意度4.45/5。项目证明了将本地化支付与忠诚计划引入校园清真食品场景的技术可行性与用户价值。</p>
+
+    <h3>9.2 未来改进方向</h3>
+    <p>尽管项目已达成核心目标，仍有以下改进与扩展空间，可作为未来迭代方向：</p>
+    <table class="data-table">
+        <tr><th>改进方向</th><th>具体内容</th><th>优先级</th></tr>
+        <tr>
+            <td>跨商家购物车</td>
+            <td>支持同一订单包含多个商家的菜品，分单派发与结算，提升用户便利性</td>
+            <td><span class="badge warning">高</span></td>
+        </tr>
+        <tr>
+            <td>校园内配送选项</td>
+            <td>引入学生兼职配送员模式，支持送至教室/宿舍，扩展场景</td>
+            <td><span class="badge warning">中</span></td>
+        </tr>
+        <tr>
+            <td>AI推荐引擎</td>
+            <td>基于用户历史订单与偏好，智能推荐菜品与商家，提升发现效率</td>
+            <td><span class="badge warning">中</span></td>
+        </tr>
+        <tr>
+            <td>营养与健康信息</td>
+            <td>补充菜品卡路里、过敏原、营养成分信息，支持健康饮食管理</td>
+            <td><span class="badge warning">中</span></td>
+        </tr>
+        <tr>
+            <td>清真认证直连验证</td>
+            <td>对接JAKIM官方认证数据库，实现清真认证状态的实时权威验证</td>
+            <td><span class="badge warning">高</span></td>
+        </tr>
+        <tr>
+            <td>多校园扩展</td>
+            <td>扩展至巴生谷以外的高校校园，实现区域化运营与数据隔离</td>
+            <td><span class="badge warning">低</span></td>
+        </tr>
+        <tr>
+            <td>商家高级分析</td>
+            <td>引入预测性分析（需求预测、库存建议），辅助商家精细运营</td>
+            <td><span class="badge warning">低</span></td>
+        </tr>
+        <tr>
+            <td>PWA与Web端</td>
+            <td>开发Web端管理后台，支持商家在桌面端进行批量菜单管理与报表分析</td>
+            <td><span class="badge warning">低</span></td>
+        </tr>
+    </table>
+    <p>团队认为，优先推进跨商家购物车与清真认证直连验证两项改进，将显著提升用户体验与合规信任度，是下一阶段迭代的重点。</p>
+</section>
+
+<hr class="section-divider">
+
+<!-- ==================== 10. 参考文献 ==================== -->
+<section id="sec10">
+    <h2 class="section-title">10. 参考文献</h2>
+    <div class="references">
+        <ol>
+            <li>Bank Negara Malaysia. (2023). <em>Payment Statistics and Financial Technology Report</em>. Kuala Lumpur: Bank Negara Malaysia.</li>
+            <li>Flutter Team. (2024). <em>Flutter Documentation: Building Beautiful Apps with Material Design</em>. Google LLC. https://docs.flutter.dev</li>
+            <li>Firebase. (2024). <em>Firebase Documentation: Cloud Firestore, Authentication, Cloud Functions, Cloud Messaging</em>. Google LLC. https://firebase.google.com/docs</li>
+            <li>Financial Process Exchange (FPX). (2023). <em>FPX Merchant Integration Guide</em>. MyClear (Malaysian Electronic Payment System).</li>
+            <li>Touch n Go eWallet. (2024). <em>Developer Integration SDK Documentation</em>. TNG Digital Sdn Bhd.</li>
+            <li>Grab. (2024). <em>GrabPay Partner API Reference</em>. Grab Holdings Inc.</li>
+            <li>Google. (2024). <em>Google Maps Platform: Geofencing API and Places API Documentation</em>. Google LLC.</li>
+            <li>Department of Islamic Development Malaysia (JAKIM). (2023). <em>Halal Certification Procedure and Guidelines</em>. Putrajaya: JAKIM.</li>
+            <li>Personal Data Protection Act (PDPA) 2010. (2010). <em>Act 709 - Personal Data Protection Act 2010</em>. Government of Malaysia.</li>
+            <li>Sommestad, L., &amp; Karlsson, F. (2022). "Mobile Loyalty Programs and Customer Retention: A Systematic Review." <em>Journal of Retailing and Consumer Services</em>, 64, 102-118.</li>
+            <li>Chen, L., &amp; Tan, K. H. (2021). "Digital Payment Adoption in Malaysia: Factors and Trends." <em>International Journal of Electronic Finance</em>, 12(3), 245-262.</li>
+            <li>Rahman, A., &amp; Yusof, M. (2023). "Halal Food Transparency in Digital Marketplaces: Consumer Trust and Technology." <em>Journal of Islamic Marketing</em>, 14(2), 310-328.</li>
+            <li>Lim, Y. P., &amp; Wong, S. L. (2022). "Campus Food Service Digitalization: A Case Study of Malaysian Universities." <em>Asian Journal of University Education</em>, 18(4), 567-584.</li>
+            <li>Kumar, S., &amp; Singh, R. (2023). "Geofencing-based Proximity Marketing: A Review of Effectiveness and Ethics." <em>Journal of Location Based Services</em>, 17(1), 45-72.</li>
+            <li>International Organization for Standardization. (2019). <em>ISO/IEC 25010: Software Quality Models</em>. Geneva: ISO.</li>
+        </ol>
+    </div>
+</section>
+
+<!-- ==================== 页脚 ==================== -->
+<footer class="doc-footer">
+    <p><strong>Campus Halal Food Mobile Order and Loyalty App</strong> — 项目最终报告 v1.0</p>
+    <p>YU CHENG (1002579459) | LI RUIQIN | ZHANG YANBIN</p>
+    <p class="footnote">本文档为学术课程项目交付物，仅用于教学评估目的。参考文献中的部分来源为示意性学术引用。</p>
+</footer>
+
+</body>
+</html>

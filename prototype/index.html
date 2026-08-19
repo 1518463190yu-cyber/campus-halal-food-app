@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus Halal Food App - Prototype</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ========== Reset & Base ========== */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --primary:#0B8457;--primary-light:#E8F5EE;--primary-dark:#086B45;
+  --accent:#F5A623;--accent-light:#FFF3E0;--accent-dark:#D88B0A;
+  --danger:#E74C3C;--danger-light:#FDEDEC;
+  --bg:#F5F6F8;--card:#FFFFFF;--text:#1A1D29;--text-secondary:#6B7280;
+  --border:#E5E7EB;--shadow:0 2px 12px rgba(0,0,0,.08);
+  --radius:16px;--radius-sm:10px;
+  --font-head:'Plus Jakarta Sans',sans-serif;
+  --font-body:'Nunito',sans-serif;
+}
+html,body{height:100%;font-family:var(--font-body);background:#1a1d29;color:var(--text);overflow:hidden}
+
+/* ========== Phone Frame ========== */
+.phone-wrapper{
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+  min-height:100vh;justify-content:center;padding:20px;
+}
+.phone-frame{
+  position:relative;width:390px;height:844px;flex-shrink:0;
+  background:var(--bg);border-radius:48px;
+  box-shadow:0 0 0 12px #1a1a1a,0 0 0 14px #333,0 30px 80px rgba(0,0,0,.5);
+  overflow:hidden;
+}
+.phone-frame::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:126px;height:34px;background:#1a1a1a;border-radius:0 0 20px 20px;z-index:100;
+  pointer-events:none;
+}
+.phone-screen{width:100%;height:100%;overflow-y:auto;overflow-x:hidden;position:relative}
+.phone-screen::-webkit-scrollbar{display:none}
+
+/* ========== Role Switcher ========== */
+.role-switcher{
+  display:flex;gap:8px;flex-shrink:0;
+}
+.role-btn{
+  padding:10px 24px;border:none;border-radius:24px;cursor:pointer;
+  font-family:var(--font-head);font-weight:600;font-size:14px;
+  background:rgba(255,255,255,.15);color:rgba(255,255,255,.6);
+  transition:all .3s;
+}
+.role-btn:hover{color:rgba(255,255,255,.9)}
+.role-btn.active{background:var(--accent);color:#fff}
+
+/* ========== App Container ========== */
+.app{display:none;height:100%}
+.app.active{display:block}
+
+/* ========== Status Bar ========== */
+.status-bar{
+  height:50px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;font-size:14px;font-weight:700;font-family:var(--font-head);
+  background:transparent;flex-shrink:0;
+  /* Reserve space for notch: content stays left/right of the 126px notch */
+  position:relative;z-index:50;
+}
+.status-bar .time{flex:0 0 auto}
+.status-bar .icons{display:flex;gap:5px;align-items:center;flex:0 0 auto}
+.status-bar .icons svg{width:16px;height:16px}
+
+/* Status bar variants */
+.status-bar.on-green{background:var(--primary);color:#fff}
+.status-bar.on-light{background:var(--bg);color:var(--text);position:sticky;top:0;z-index:50}
+.status-bar.on-dark{background:#1a1d29;color:#fff;position:sticky;top:0;z-index:50}
+
+/* ========== Screens ========== */
+.screen{display:none;min-height:100%;padding-bottom:90px;animation:fadeIn .3s}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ========== Headers ========== */
+.app-header{
+  padding:0 20px 16px;background:var(--primary);color:#fff;
+  border-radius:0 0 28px 28px;
+}
+.app-header .top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.app-header .greeting{font-size:13px;opacity:.85}
+.app-header .user-name{font-size:22px;font-weight:800;font-family:var(--font-head)}
+.app-header .location{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.85;margin-top:4px}
+.app-header .avatar{
+  width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+
+/* Search bar in header */
+.search-bar{
+  margin:12px 20px 0;display:flex;align-items:center;gap:8px;
+  background:var(--card);border-radius:14px;padding:12px 16px;
+  box-shadow:var(--shadow);
+}
+.search-bar input{
+  border:none;outline:none;font-size:14px;font-family:var(--font-body);
+  flex:1;background:transparent;color:var(--text);
+}
+.search-bar input::placeholder{color:var(--text-secondary)}
+
+/* ========== Categories ========== */
+.section-title{
+  font-family:var(--font-head);font-weight:700;font-size:18px;
+  padding:20px 20px 12px;display:flex;justify-content:space-between;align-items:center;
+}
+.section-title a{font-size:13px;color:var(--primary);font-weight:600;text-decoration:none}
+
+.categories{display:flex;gap:12px;padding:0 20px;overflow-x:auto;scrollbar-width:none}
+.categories::-webkit-scrollbar{display:none}
+.category-chip{
+  flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:6px;
+  cursor:pointer;transition:transform .2s;
+}
+.category-chip:hover{transform:translateY(-2px)}
+.category-chip .icon{
+  width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+  font-size:28px;background:var(--primary-light);
+}
+.category-chip .label{font-size:11px;font-weight:600;color:var(--text-secondary)}
+.category-chip.active .icon{background:var(--primary)}
+.category-chip.active .icon span{filter:brightness(0) invert(1)}
+.category-chip.active .label{color:var(--primary)}
+
+/* ========== Stalls ========== */
+.stall-list{display:flex;flex-direction:column;gap:12px;padding:0 20px}
+.stall-card{
+  background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);
+  cursor:pointer;transition:transform .2s;
+}
+.stall-card:active{transform:scale(.98)}
+.stall-card .banner{
+  height:120px;background:linear-gradient(135deg,var(--primary-light),var(--accent-light));
+  display:flex;align-items:center;justify-content:center;font-size:48px;position:relative;
+}
+.stall-card .banner .badge{
+  position:absolute;top:10px;left:10px;background:var(--primary);color:#fff;
+  font-size:10px;font-weight:700;padding:4px 10px;border-radius:8px;
+}
+.stall-card .banner .rating{
+  position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;
+  font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;
+  display:flex;align-items:center;gap:3px;
+}
+.stall-card .info{padding:14px}
+.stall-card .info h3{font-size:16px;font-weight:700;font-family:var(--font-head)}
+.stall-card .info .meta{display:flex;gap:12px;font-size:12px;color:var(--text-secondary);margin-top:4px}
+.stall-card .info .tags{display:flex;gap:6px;margin-top:8px}
+.stall-card .info .tag{font-size:10px;padding:3px 8px;border-radius:6px;background:var(--primary-light);color:var(--primary)}
+
+/* ========== Food Items ========== */
+.food-list{display:flex;flex-direction:column;gap:12px;padding:0 20px}
+.food-card{
+  background:var(--card);border-radius:var(--radius);padding:12px;display:flex;gap:12px;
+  box-shadow:var(--shadow);align-items:center;
+}
+.food-card .img{
+  width:80px;height:80px;border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:36px;
+  background:var(--primary-light);
+}
+.food-card .info{flex:1}
+.food-card .info h4{font-size:15px;font-weight:700;font-family:var(--font-head)}
+.food-card .info .desc{font-size:12px;color:var(--text-secondary);margin-top:2px;line-height:1.4}
+.food-card .info .price{font-size:16px;font-weight:800;color:var(--primary);margin-top:6px;font-family:var(--font-head)}
+.food-card .info .old-price{font-size:12px;color:var(--text-secondary);text-decoration:line-through;margin-left:4px}
+.add-btn{
+  width:32px;height:32px;border-radius:10px;border:none;background:var(--primary);color:#fff;
+  font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:transform .15s;
+}
+.add-btn:active{transform:scale(.85)}
+
+/* ========== Coupons ========== */
+.coupon-list{display:flex;flex-direction:column;gap:12px;padding:0 20px}
+.coupon{
+  background:var(--card);border-radius:var(--radius);display:flex;overflow:hidden;box-shadow:var(--shadow);
+}
+.coupon .left{
+  width:90px;background:var(--accent);color:#fff;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;position:relative;
+}
+.coupon .left::after{content:'';position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:12px;height:12px;background:var(--bg);border-radius:50%}
+.coupon .left .amount{font-size:24px;font-weight:800;font-family:var(--font-head)}
+.coupon .left .unit{font-size:11px;opacity:.85}
+.coupon .right{flex:1;padding:12px 16px}
+.coupon .right h4{font-size:14px;font-weight:700;font-family:var(--font-head)}
+.coupon .right .cond{font-size:11px;color:var(--text-secondary);margin-top:4px}
+.coupon .right .expire{font-size:11px;color:var(--danger);margin-top:6px}
+
+/* ========== Cart ========== */
+.cart-item{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--radius);padding:12px;margin-bottom:10px;box-shadow:var(--shadow)}
+.cart-item .img{width:56px;height:56px;border-radius:10px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.cart-item .info{flex:1}
+.cart-item .info h4{font-size:14px;font-weight:700}
+.cart-item .info .price{font-size:13px;color:var(--primary);font-weight:700;margin-top:2px}
+.qty-control{display:flex;align-items:center;gap:10px}
+.qty-control button{width:28px;height:28px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:16px;cursor:pointer;color:var(--primary)}
+.qty-control span{font-weight:700;font-size:14px;width:20px;text-align:center}
+
+/* ========== Checkout ========== */
+.payment-method{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer;border:2px solid transparent;transition:border .2s}
+.payment-method.selected{border-color:var(--primary)}
+.payment-method .logo{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.payment-method .info{flex:1}
+.payment-method .info h4{font-size:14px;font-weight:700}
+.payment-method .info p{font-size:12px;color:var(--text-secondary)}
+.payment-method .check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0}
+.payment-method.selected .check{background:var(--primary);border-color:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+
+/* ========== Order Status ========== */
+.order-status-track{display:flex;justify-content:space-between;padding:20px;position:relative}
+.order-status-track::before{content:'';position:absolute;top:38px;left:40px;right:40px;height:3px;background:var(--border);z-index:0}
+.order-step{display:flex;flex-direction:column;align-items:center;gap:8px;z-index:1;position:relative}
+.order-step .circle{width:44px;height:44px;border-radius:50%;background:var(--card);border:3px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .3s}
+.order-step.done .circle{background:var(--primary);border-color:var(--primary);color:#fff}
+.order-step.current .circle{background:var(--accent);border-color:var(--accent);color:#fff;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,166,35,.4)}50%{box-shadow:0 0 0 10px rgba(245,166,35,0)}}
+.order-step .label{font-size:10px;font-weight:600;color:var(--text-secondary);text-align:center}
+.order-step.done .label,.order-step.current .label{color:var(--text)}
+
+.pickup-code{
+  margin:0 20px 20px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  border-radius:var(--radius);padding:20px;text-align:center;color:#fff;
+}
+.pickup-code .label{font-size:12px;opacity:.85}
+.pickup-code .code{font-size:36px;font-weight:800;font-family:var(--font-head);letter-spacing:4px;margin:8px 0}
+.pickup-code .hint{font-size:12px;opacity:.85}
+
+/* ========== Membership ========== */
+.member-card{
+  margin:0 20px 16px;border-radius:var(--radius);padding:24px;
+  background:linear-gradient(135deg,#0B8457,#0D9E6C,#10B981);
+  color:#fff;position:relative;overflow:hidden;
+}
+.member-card::after{content:'';position:absolute;top:-40px;right:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.1)}
+.member-card .tier{font-size:12px;opacity:.85;font-weight:600;letter-spacing:1px}
+.member-card .tier-name{font-size:24px;font-weight:800;font-family:var(--font-head);margin-top:4px}
+.member-card .points{margin-top:16px;display:flex;justify-content:space-between}
+.member-card .points .val{font-size:28px;font-weight:800;font-family:var(--font-head)}
+.member-card .points .lbl{font-size:11px;opacity:.85}
+.member-card .progress{height:8px;background:rgba(255,255,255,.25);border-radius:4px;margin-top:12px;overflow:hidden}
+.member-card .progress-bar{height:100%;background:#fff;border-radius:4px;transition:width .8s}
+
+.reward-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 20px}
+.reward-card{background:var(--card);border-radius:var(--radius);padding:16px;text-align:center;box-shadow:var(--shadow)}
+.reward-card .icon{font-size:32px;margin-bottom:8px}
+.reward-card h4{font-size:13px;font-weight:700;font-family:var(--font-head)}
+.reward-card .cost{font-size:12px;color:var(--accent);font-weight:700;margin-top:4px}
+.reward-card .redeem-btn{margin-top:8px;padding:6px 16px;border-radius:8px;border:none;background:var(--primary-light);color:var(--primary);font-size:12px;font-weight:700;cursor:pointer}
+
+/* ========== Bottom Nav ========== */
+.bottom-nav{
+  position:absolute;bottom:0;left:0;right:0;height:80px;background:var(--card);
+  display:flex;align-items:center;justify-content:space-around;
+  box-shadow:0 -2px 12px rgba(0,0,0,.06);border-radius:24px 24px 0 0;z-index:50;
+}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:var(--text-secondary);transition:color .2s}
+.nav-item.active{color:var(--primary)}
+.nav-item .icon{font-size:20px}
+.nav-item .label{font-size:10px;font-weight:600}
+.nav-item .badge{position:absolute;top:0;right:16px;background:var(--danger);color:#fff;font-size:10px;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+
+/* ========== Merchant App ========== */
+.merchant-header{background:var(--primary);color:#fff;padding:20px;border-radius:0 0 28px 28px}
+.merchant-header .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.merchant-header h2{font-size:20px;font-weight:800;font-family:var(--font-head)}
+.merchant-header .stats{display:flex;gap:16px}
+.merchant-header .stat{text-align:center}
+.merchant-header .stat .val{font-size:20px;font-weight:800;font-family:var(--font-head)}
+.merchant-header .stat .lbl{font-size:11px;opacity:.8}
+
+.stat-card{background:var(--card);border-radius:var(--radius);padding:16px;margin:0 20px 12px;box-shadow:var(--shadow)}
+.stat-card .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.stat-card .row:last-child{margin-bottom:0}
+.stat-card .label{font-size:13px;color:var(--text-secondary)}
+.stat-card .value{font-size:15px;font-weight:700;font-family:var(--font-head)}
+.stat-card .trend{font-size:12px;font-weight:600}
+
+.chart-container{background:var(--card);border-radius:var(--radius);padding:16px;margin:0 20px 12px;box-shadow:var(--shadow)}
+.chart-bars{display:flex;align-items:flex-end;justify-content:space-between;height:140px;gap:8px;padding-top:12px}
+.chart-bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.chart-bar .bar{width:100%;border-radius:6px 6px 0 0;transition:height .6s;background:var(--primary)}
+.chart-bar .day{font-size:10px;color:var(--text-secondary)}
+
+.merchant-order{background:var(--card);border-radius:var(--radius);padding:14px;margin:0 20px 10px;box-shadow:var(--shadow)}
+.merchant-order .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.merchant-order .code{font-size:16px;font-weight:800;font-family:var(--font-head);color:var(--primary)}
+.merchant-order .status-badge{font-size:11px;font-weight:700;padding:4px 12px;border-radius:8px}
+.merchant-order .items{font-size:13px;color:var(--text-secondary);line-height:1.6}
+.merchant-order .actions{display:flex;gap:8px;margin-top:12px}
+.merchant-order .actions button{flex:1;padding:10px;border-radius:10px;border:none;font-weight:700;font-size:13px;cursor:pointer;font-family:var(--font-body)}
+.btn-progress{background:var(--accent);color:#fff}
+.btn-ready{background:var(--primary);color:#fff}
+.btn-done{background:var(--border);color:var(--text-secondary)}
+
+/* ========== Profile ========== */
+.profile-header{background:var(--primary);color:#fff;padding:24px 20px;border-radius:0 0 28px 28px;text-align:center}
+.profile-header .avatar{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.2);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:36px}
+.profile-header h3{font-size:20px;font-weight:800;font-family:var(--font-head)}
+.profile-header p{font-size:13px;opacity:.85;margin-top:4px}
+
+.profile-menu{padding:0 20px}
+.menu-item{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer}
+.menu-item .icon{width:40px;height:40px;border-radius:10px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.menu-item .label{flex:1;font-size:14px;font-weight:600}
+.menu-item .arrow{color:var(--text-secondary)}
+
+/* ========== Buttons ========== */
+.btn-primary{
+  width:calc(100% - 40px);margin:0 20px;padding:16px;border-radius:14px;border:none;
+  background:var(--primary);color:#fff;font-size:16px;font-weight:700;font-family:var(--font-head);
+  cursor:pointer;position:fixed;bottom:96px;left:0;box-shadow:0 4px 16px rgba(11,132,87,.3);z-index:40;
+}
+.btn-primary:active{transform:scale(.98)}
+
+/* ========== Toast ========== */
+.toast{
+  position:absolute;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:rgba(0,0,0,.8);color:#fff;padding:12px 24px;border-radius:12px;
+  font-size:14px;font-weight:600;z-index:200;opacity:0;transition:all .3s;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ========== Social Share ========== */
+.share-sheet{position:absolute;bottom:0;left:0;right:0;background:var(--card);border-radius:24px 24px 0 0;padding:24px;z-index:100;transform:translateY(100%);transition:transform .3s}
+.share-sheet.show{transform:translateY(0)}
+.share-sheet h4{font-size:16px;font-weight:700;font-family:var(--font-head);text-align:center;margin-bottom:16px}
+.share-options{display:flex;justify-content:center;gap:24px}
+.share-option{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.share-option .icon{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.share-option .label{font-size:11px;font-weight:600;color:var(--text-secondary)}
+.share-overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);z-index:99;display:none}
+.share-overlay.show{display:block}
+
+/* ========== Empty State ========== */
+.empty{text-align:center;padding:60px 20px;color:var(--text-secondary)}
+.empty .icon{font-size:48px;margin-bottom:12px}
+.empty p{font-size:14px}
+
+/* ========== Login ========== */
+.login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;text-align:center;padding:40px}
+.login-screen .logo{font-size:64px;margin-bottom:16px}
+.login-screen h1{font-size:28px;font-weight:800;font-family:var(--font-head);margin-bottom:8px}
+.login-screen p{font-size:14px;opacity:.85;margin-bottom:32px;line-height:1.5}
+.login-screen .btn-login{padding:16px 48px;border-radius:14px;border:none;background:var(--accent);color:#fff;font-size:16px;font-weight:700;font-family:var(--font-head);cursor:pointer}
+.login-screen .btn-login:active{transform:scale(.97)}
+
+/* ========== Item Detail Modal ========== */
+.item-modal{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:150;display:none;align-items:flex-end;justify-content:center}
+.item-modal.show{display:flex}
+.item-modal-content{background:var(--card);width:100%;border-radius:24px 24px 0 0;padding:24px;animation:slideUp .3s}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.item-modal-content .close{text-align:right;font-size:24px;cursor:pointer;color:var(--text-secondary)}
+.item-modal-content .img{width:100%;height:140px;border-radius:16px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:56px;margin-bottom:16px}
+.item-modal-content h3{font-size:20px;font-weight:800;font-family:var(--font-head)}
+.item-modal-content .desc{font-size:14px;color:var(--text-secondary);margin-top:8px;line-height:1.5}
+.item-modal-content .qty-row{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.item-modal-content .price{font-size:22px;font-weight:800;color:var(--primary);font-family:var(--font-head)}
+.item-modal-content .add-cart{padding:12px 32px;border-radius:12px;border:none;background:var(--primary);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+
+<div class="phone-frame">
+<div class="phone-screen">
+
+<!-- ========== STUDENT APP ========== -->
+<div class="app active" id="studentApp">
+
+  <!-- Login Screen -->
+  <div class="screen" id="loginScreen">
+    <div class="login-screen">
+      <div class="logo">🍽️</div>
+      <h1>Campus Halal Eats</h1>
+      <p>Order halal food from campus stalls.<br>Skip the queue, earn rewards, pay your way.</p>
+      <button class="btn-login" onclick="login()">Get Started</button>
+    </div>
+  </div>
+
+  <!-- Home Screen -->
+  <div class="screen" id="homeScreen">
+    <div class="status-bar on-green">
+      <span class="time" id="clock">9:41</span>
+      <div class="icons">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C7 3 2.5 8.5 2.5 12c0 .3.1.6.3.8l8 8c.2.2.5.3.8.3 3.5 0 9-4.5 9-9.5C20.6 7.5 16.5 3 12 3z"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 22h20V2L2 22z"/></svg>
+        <span style="font-size:12px">100%</span>
+        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="7" width="18" height="10" rx="2" stroke="currentColor" fill="none" stroke-width="2"/><rect x="4" y="9" width="14" height="6" rx="1" fill="currentColor"/></svg>
+      </div>
+    </div>
+    <div class="app-header">
+      <div class="top-row">
+        <div>
+          <div class="greeting">Hi, Welcome back</div>
+          <div class="user-name">Ahmad Zaki</div>
+          <div class="location">📍 UM Main Campus, Kuala Lumpur</div>
+        </div>
+        <div class="avatar">🧑‍🎓</div>
+      </div>
+    </div>
+    <div class="search-bar" onclick="showScreen('searchScreen')">
+      <span>🔍</span>
+      <input type="text" placeholder="Search for food or stalls..." readonly>
+    </div>
+
+    <!-- Nearby Offers Banner -->
+    <div style="margin:16px 20px 0;background:linear-gradient(135deg,var(--accent),var(--accent-dark));border-radius:var(--radius);padding:16px;color:#fff;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="showScreen('couponsScreen')">
+      <span style="font-size:32px">🎟️</span>
+      <div>
+        <div style="font-weight:800;font-size:15px;font-family:var(--font-head)">Nearby Campus Offers</div>
+        <div style="font-size:12px;opacity:.85;margin-top:2px">3 stalls near you with active deals</div>
+      </div>
+      <span style="margin-left:auto;font-size:18px">›</span>
+    </div>
+
+    <div class="section-title">Categories</div>
+    <div class="categories" id="categoryList"></div>
+
+    <div class="section-title">Popular Stalls <a onclick="showScreen('stallListScreen')">See All</a></div>
+    <div class="stall-list" id="stallList"></div>
+
+    <div class="section-title">Today's Specials</div>
+    <div class="food-list" id="foodList"></div>
+  </div>
+
+  <!-- Search Screen -->
+  <div class="screen" id="searchScreen">
+    <div class="status-bar on-light"><span class="time">9:41</span><div class="icons"><span style="font-size:12px">📶</span></div></div>
+    <div style="padding:16px 20px 0">
+      <div class="search-bar" style="margin:0;box-shadow:var(--shadow)">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Search food, stalls, cuisine..." oninput="handleSearch(this.value)">
+        <span onclick="showScreen('homeScreen')" style="cursor:pointer;color:var(--text-secondary)">Cancel</span>
+      </div>
+    </div>
+    <div class="section-title">Search Results</div>
+    <div class="food-list" id="searchResults"></div>
+  </div>
+
+  <!-- Stall List Screen -->
+  <div class="screen" id="stallListScreen">
+    <div class="status-bar on-light"><span class="time">9:41</span><div class="icons"><span style="font-size:12px">📶</span></div></div>
+    <div style="padding:12px 20px;display:flex;align-items:center;gap:12px">
+      <span onclick="showScreen('homeScreen')" style="font-size:20px;cursor:pointer">←</span>
+      <span style="font-size:18px;font-weight:700;font-family:var(--font-head)">All Stalls</span>
+    </div>
+    <div class="stall-list" id="allStallList"></div>
+  </div>
+
+  <!-- Stall Menu Screen -->
+  <div class="screen" id="stallMenuScreen">
+    <div class="status-bar on-green" style="position:absolute;width:100%;z-index:10"><span class="time">9:41</span></div>
+    <div id="stallMenuBanner" style="height:200px;display:flex;align-items:center;justify-content:center;font-size:56px;background:linear-gradient(135deg,var(--primary),var(--primary-dark))"></div>
+    <div style="padding:16px 20px 0;display:flex;align-items:center;gap:12px">
+      <span onclick="showScreen('homeScreen')" style="font-size:20px;cursor:pointer;position:absolute;top:60px;left:16px;color:#fff;background:rgba(0,0,0,.4);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:20">←</span>
+    </div>
+    <div style="padding:16px 20px">
+      <h2 id="stallMenuName" style="font-size:22px;font-weight:800;font-family:var(--font-head)"></h2>
+      <div id="stallMenuMeta" style="font-size:13px;color:var(--text-secondary);margin-top:4px"></div>
+    </div>
+    <div class="section-title" id="stallMenuTitle">Menu</div>
+    <div class="food-list" id="stallMenuItems"></div>
+  </div>
+
+  <!-- Cart Screen -->
+  <div class="screen" id="cartScreen">
+    <div class="status-bar on-light"><span class="time">9:41</span><div class="icons"><span style="font-size:12px">📶</span></div></div>
+    <div style="padding:12px 20px;display:flex;align-items:center;gap:12px">
+      <span onclick="showScreen('homeScreen')" style="font-size:20px;cursor:pointer">←</span>
+      <span style="font-size:18px;font-weight:700;font-family:var(--font-head)">My Cart</span>
+    </div>
+    <div id="cartItems" style="padding:0 20px"></div>
+    <div style="padding:16px 20px">
+      <div style="background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px"><span>Subtotal</span><span id="cartSubtotal">RM 0.00</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px"><span>Service Fee</span><span>RM 1.00</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px"><span>Student Discount (10%)</span><span style="color:var(--primary)" id="cartDiscount">-RM 0.00</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:800;font-family:var(--font-head);padding-top:8px;border-top:1px solid var(--border)"><span>Total</span><span id="cartTotal" style="color:var(--primary)">RM 0.00</span></div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="showScreen('checkoutScreen')" id="checkoutBtn">Checkout</button>
+  </div>
+
+  <!-- Checkout Screen -->
+  <div class="screen" id="checkoutScreen">
+    <div class="status-bar on-light"><span class="time">9:41</span><div class="icons"><span style="font-size:12px">📶</span></div></div>
+    <div style="padding:12px 20px;display:flex;align-items:center;gap:12px">
+      <span onclick="showScreen('cartScreen')" style="font-size:20px;cursor:pointer">←</span>
+      <span style="font-size:18px;font-weight:700;font-family:var(--font-head)">Payment</span>
+    </div>
+    <div style="padding:0 20px">
+      <div style="font-size:14px;font-weight:700;margin:12px 0 8px;font-family:var(--font-head)">Select Payment Method</div>
+      <div class="payment-method selected" onclick="selectPayment(this,'fpx')" data-method="fpx">
+        <div class="logo" style="background:#E8F5EE">🏦</div>
+        <div class="info"><h4>FPX Bank Transfer</h4><p>Maybank, CIMB, RHB & more</p></div>
+        <div class="check">✓</div>
+      </div>
+      <div class="payment-method" onclick="selectPayment(this,'tng')" data-method="tng">
+        <div class="logo" style="background:#E3F2FD">📱</div>
+        <div class="info"><h4>Touch n Go eWallet</h4><p>Instant QR payment</p></div>
+        <div class="check">✓</div>
+      </div>
+      <div class="payment-method" onclick="selectPayment(this,'grab')" data-method="grab">
+        <div class="logo" style="background:#E8F5EE">🚗</div>
+        <div class="info"><h4>GrabPay</h4><p>Pay with GrabPay balance</p></div>
+        <div class="check">✓</div>
+      </div>
+      <div style="font-size:14px;font-weight:700;margin:20px 0 8px;font-family:var(--font-head)">Order Summary</div>
+      <div style="background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)">
+        <div id="checkoutItems" style="font-size:13px;color:var(--text-secondary);line-height:1.8;margin-bottom:12px"></div>
+        <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:800;font-family:var(--font-head);padding-top:8px;border-top:1px solid var(--border)"><span>Total Payable</span><span id="checkoutTotal" style="color:var(--primary)">RM 0.00</span></div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="placeOrder()">Pay & Confirm Order</button>
+  </div>
+
+  <!-- Order Confirmation Screen -->
+  <div class="screen" id="orderConfirmScreen">
+    <div class="status-bar on-light"><span class="time">9:41</span><div class="icons"><span style="font-size:12px">📶</span></div></div>
+    <div style="padding:40px 20px;text-align:center">
+      <div style="width:72px;height:72px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 16px">✅</div>
+      <h2 style="font-size:22px;font-weight:800;font-family:var(--font-head)">Order Placed!</h2>
+      <p style="font-size:14px;color:var(--text-secondary);margin-top:8px">Your order has been sent to the stall. You'll receive a push notification when it's ready.</p>
+    </div>
+    <div class="pickup-code">
+      <div class="label">Your Pickup Code</div>
+      <div class="code" id="pickupCode">A0247</div>
+      <div class="hint">Show this code at the stall counter to collect your food</div>
+    </div>
+    <div class="order-status-track">
+      <div class="order-step done"><div class="circle">✓</div><div class="label">Placed</div></div>
+      <div class="order-step current"><div class="circle">👨‍🍳</div><div class="label">Preparing</div></div>
+      <div class="order-step"><div class="circle">📦</div><div class="label">Ready</div></div>
+      <div class="order-step"><div class="circle">✅</div><div class="label">Picked Up</div></div>
+    </div>
+    <div style="padding:0 20px">
+      <div style="background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)">
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px">Estimated Ready Time</div>
+        <div style="font-size:18px;font-weight:700;font-family:var(--font-head)">10-15 minutes</div>
+        <div id="orderItemsSummary" style="font-size:13px;color:var(--text-secondary);margin-top:12px;line-height:1.8"></div>
+      </div>
+    </div>
+    <div style="padding:20px">
+      <button onclick="shareOrder()" style="width:100%;padding:14px;border-radius:14px;border:1px solid var(--border);background:var(--card);font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body)">📤 Share This Deal</button>
+      <button onclick="showScreen('homeScreen');resetCart()" style="width:100%;padding:14px;border-radius:14px;border:none;background:var(--primary);color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body);margin-top:10px">Back to Home</button>
+    </div>
+  </div>
+
+  <!-- Coupons Screen -->
+  <div class="screen" id="couponsScreen">
+    <div class="status-bar on-light"><span class="time">9:41</span><div class="icons"><span style="font-size:12px">📶</span></div></div>
+    <div style="padding:12px 20px;display:flex;align-items:center;gap:12px">
+      <span onclick="showScreen('homeScreen')" style="font-size:20px;cursor:pointer">←</span>
+      <span style="font-size:18px;font-weight:700;font-family:var(--font-head)">Coupons & Offers</span>
+    </div>
+    <div class="coupon-list" id="couponList"></div>
+    <div class="section-title">Nearby Stall Offers</div>
+    <div class="stall-list" id="nearbyOffers"></div>
+  </div>
+
+  <!-- Rewards Screen -->
+  <div class="screen" id="rewardsScreen">
+    <div class="status-bar on-light"><span class="time">9:41</span><div class="icons"><span style="font-size:12px">📶</span></div></div>
+    <div style="padding:12px 20px;display:flex;align-items:center;gap:12px">
+      <span onclick="showScreen('homeScreen')" style="font-size:20px;cursor:pointer">←</span>
+      <span style="font-size:18px;font-weight:700;font-family:var(--font-head)">Membership & Rewards</span>
+    </div>
+    <div class="member-card">
+      <div class="tier">CURRENT TIER</div>
+      <div class="tier-name">Silver Member</div>
+      <div class="points">
+        <div><div class="val" id="memberPoints">480</div><div class="lbl">Available Points</div></div>
+        <div><div class="val">20</div><div class="lbl">Points to Gold</div></div>
+      </div>
+      <div class="progress"><div class="progress-bar" style="width:96%"></div></div>
+    </div>
+    <div class="section-title">Redeem Rewards</div>
+    <div class="reward-list">
+      <div class="reward-card">
+        <div class="icon">☕</div>
+        <h4>Free Drink</h4>
+        <div class="cost">200 points</div>
+        <button class="redeem-btn" onclick="redeemReward('Free Drink',200)">Redeem</button>
+      </div>
+      <div class="reward-card">
+        <div class="icon">🍚</div>
+        <h4>RM 5 Off</h4>
+        <div class="cost">300 points</div>
+        <button class="redeem-btn" onclick="redeemReward('RM 5 Off',300)">Redeem</button>
+      </div>
+      <div class="reward-card">
+        <div class="icon">🍜</div>
+        <h4>Free Noodle</h4>
+        <div class="cost">400 points</div>
+        <button class="redeem-btn" onclick="redeemReward('Free Noodle',400)">Redeem</button>
+      </div>
+      <div class="reward-card">
+        <div class="icon">🍱</div>
+        <h4>RM 10 Off</h4>
+        <div class="cost">600 points</div>
+        <button class="redeem-btn" onclick="redeemReward('RM 10 Off',600)">Redeem</button>
+      </div>
+    </div>
+    <div class="section-title">Points History</div>
+    <div style="padding:0 20px" id="pointsHistory">
+      <div class="stat-card" style="margin:0 0 10px"><div class="row"><span class="label">🍽️ Order at Nasi Lemak Corner</span><span class="value" style="color:var(--primary)">+45 pts</span></div></div>
+      <div class="stat-card" style="margin:0 0 10px"><div class="row"><span class="label">☕ Order at Kopi Express</span><span class="value" style="color:var(--primary)">+15 pts</span></div></div>
+      <div class="stat-card" style="margin:0 0 10px"><div class="row"><span class="label">🎁 Redeemed: Free Drink</span><span class="value" style="color:var(--danger)">-200 pts</span></div></div>
+      <div class="stat-card" style="margin:0 0 10px"><div class="row"><span class="label">🍜 Order at Mee Goreng House</span><span class="value" style="color:var(--primary)">+30 pts</span></div></div>
+    </div>
+  </div>
+
+  <!-- Profile Screen -->
+  <div class="screen" id="profileScreen">
+    <div class="status-bar on-green"><span class="time">9:41</span><div class="icons"><span style="font-size:12px">📶</span></div></div>
+    <div class="profile-header">
+      <div class="avatar">🧑‍🎓</div>
+      <h3>Ahmad Zaki</h3>
+      <p>ahmad.zaki@student.um.edu.my</p>
+      <p style="margin-top:4px">Silver Member · 480 Points</p>
+    </div>
+    <div class="profile-menu">
+      <div class="menu-item" onclick="showScreen('rewardsScreen')"><div class="icon">🎁</div><div class="label">My Rewards & Points</div><div class="arrow">›</div></div>
+      <div class="menu-item" onclick="showScreen('couponsScreen')"><div class="icon">🎟️</div><div class="label">My Coupons</div><div class="arrow">›</div></div>
+      <div class="menu-item"><div class="icon">📦</div><div class="label">Order History</div><div class="arrow">›</div></div>
+      <div class="menu-item"><div class="icon">💳</div><div class="label">Payment Methods</div><div class="arrow">›</div></div>
+      <div class="menu-item"><div class="icon">📍</div><div class="label">Campus Locations</div><div class="arrow">›</div></div>
+      <div class="menu-item"><div class="icon">🔔</div><div class="label">Notifications</div><div class="arrow">›</div></div>
+      <div class="menu-item"><div class="icon">⚙️</div><div class="label">Settings</div><div class="arrow">›</div></div>
+      <div class="menu-item" onclick="logout()"><div class="icon" style="background:var(--danger-light)">🚪</div><div class="label">Log Out</div><div class="arrow">›</div></div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav" id="studentNav">
+    <div class="nav-item active" onclick="showScreen('homeScreen')"><div class="icon">🏠</div><div class="label">Home</div></div>
+    <div class="nav-item" onclick="showScreen('searchScreen')"><div class="icon">🔍</div><div class="label">Search</div></div>
+    <div class="nav-item" onclick="showScreen('cartScreen')" style="position:relative">
+      <div class="icon">🛒</div><div class="label">Cart</div>
+      <div class="badge" id="cartBadge" style="display:none">0</div>
+    </div>
+    <div class="nav-item" onclick="showScreen('rewardsScreen')"><div class="icon">🎁</div><div class="label">Rewards</div></div>
+    <div class="nav-item" onclick="showScreen('profileScreen')"><div class="icon">👤</div><div class="label">Profile</div></div>
+  </div>
+
+  <!-- Social Share Sheet -->
+  <div class="share-overlay" id="shareOverlay" onclick="closeShare()"></div>
+  <div class="share-sheet" id="shareSheet">
+    <h4>Share This Deal</h4>
+    <div class="share-options">
+      <div class="share-option" onclick="shareTo('WhatsApp')">
+        <div class="icon" style="background:#E8F5EE">💬</div>
+        <div class="label">WhatsApp</div>
+      </div>
+      <div class="share-option" onclick="shareTo('Instagram')">
+        <div class="icon" style="background:#FCE4EC">📸</div>
+        <div class="label">Instagram</div>
+      </div>
+      <div class="share-option" onclick="shareTo('Copy Link')">
+        <div class="icon" style="background:#E3F2FD">🔗</div>
+        <div class="label">Copy Link</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Item Detail Modal -->
+  <div class="item-modal" id="itemModal" onclick="closeItemModal(event)">
+    <div class="item-modal-content" id="itemModalContent"></div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- ========== MERCHANT APP ========== -->
+<div class="app" id="merchantApp">
+
+  <!-- Dashboard -->
+  <div class="screen active" id="merchantDashboard">
+    <div class="status-bar on-green"><span class="time">9:41</span><div class="icons"><span style="font-size:12px">📶</span></div></div>
+    <div class="merchant-header">
+      <div class="top">
+        <div>
+          <div style="font-size:13px;opacity:.85">Warong Mak Limah</div>
+          <h2>Dashboard</h2>
+        </div>
+        <div class="avatar" style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px">👩‍🍳</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="val" id="mTodayOrders">12</div><div class="lbl">Today Orders</div></div>
+        <div class="stat"><div class="val">RM 342</div><div class="lbl">Today Revenue</div></div>
+        <div class="stat"><div class="val" id="mPendingOrders">3</div><div class="lbl">Pending</div></div>
+      </div>
+    </div>
+    <div class="section-title">Sales Overview (7 Days)</div>
+    <div class="chart-container">
+      <div class="chart-bars" id="salesChart"></div>
+    </div>
+    <div class="section-title">Recent Orders</div>
+    <div id="merchantOrderList"></div>
+  </div>
+
+  <!-- Order Management -->
+  <div class="screen" id="merchantOrders">
+    <div class="status-bar on-light"><span class="time">9:41</span><div class="icons"><span style="font-size:12px">📶</span></div></div>
+    <div style="padding:16px 20px">
+      <h2 style="font-size:22px;font-weight:800;font-family:var(--font-head)">Order Management</h2>
+      <p style="font-size:13px;color:var(--text-secondary);margin-top:4px">Manage incoming orders in real-time</p>
+    </div>
+    <div style="display:flex;gap:8px;padding:0 20px 16px">
+      <button class="filter-btn active" onclick="filterOrders('all',this)" style="padding:8px 16px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-weight:700;font-size:12px;cursor:pointer">All</button>
+      <button class="filter-btn" onclick="filterOrders('new',this)" style="padding:8px 16px;border-radius:10px;border:1px solid var(--border);background:var(--card);font-weight:700;font-size:12px;cursor:pointer">New</button>
+      <button class="filter-btn" onclick="filterOrders('preparing',this)" style="padding:8px 16px;border-radius:10px;border:1px solid var(--border);background:var(--card);font-weight:700;font-size:12px;cursor:pointer">Preparing</button>
+      <button class="filter-btn" onclick="filterOrders('ready',this)" style="padding:8px 16px;border-radius:10px;border:1px solid var(--border);background:var(--card);font-weight:700;font-size:12px;cursor:pointer">Ready</button>
+    </div>
+    <div id="merchantOrdersList"></div>
+  </div>
+
+  <!-- Sales Statistics -->
+  <div class="screen" id="merchantStats">
+    <div class="status-bar on-light"><span class="time">9:41</span><div class="icons"><span style="font-size:12px">📶</span></div></div>
+    <div style="padding:16px 20px">
+      <h2 style="font-size:22px;font-weight:800;font-family:var(--font-head)">Sales Statistics</h2>
+    </div>
+    <div class="stat-card">
+      <div class="row"><span class="label">📊 Today Revenue</span><span class="value" style="color:var(--primary)">RM 342</span></div>
+      <div class="row"><span class="label">📈 vs Yesterday</span><span class="trend" style="color:var(--primary)">+15.2% ↑</span></div>
+      <div class="row"><span class="label">🍽️ Orders Today</span><span class="value">12</span></div>
+      <div class="row"><span class="label">💰 Avg Order Value</span><span class="value">RM 28.50</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="row"><span class="label">📅 Week Revenue</span><span class="value" style="color:var(--primary)">RM 2,150</span></div>
+      <div class="row"><span class="label">📈 vs Last Week</span><span class="trend" style="color:var(--primary)">+8.7% ↑</span></div>
+      <div class="row"><span class="label">🍽️ Week Orders</span><span class="value">78</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="row"><span class="label">📅 Month Revenue</span><span class="value" style="color:var(--primary)">RM 8,920</span></div>
+      <div class="row"><span class="label">📈 vs Last Month</span><span class="trend" style="color:var(--primary)">+12.3% ↑</span></div>
+      <div class="row"><span class="label">🍽️ Month Orders</span><span class="value">312</span></div>
+    </div>
+    <div class="section-title">Top Selling Items</div>
+    <div style="padding:0 20px" id="topItems"></div>
+    <div class="section-title">Daily Revenue Trend</div>
+    <div class="chart-container">
+      <div class="chart-bars" id="salesChartStats"></div>
+    </div>
+  </div>
+
+  <!-- Merchant Bottom Nav -->
+  <div class="bottom-nav" id="merchantNav">
+    <div class="nav-item active" onclick="showMerchantScreen('merchantDashboard')"><div class="icon">📊</div><div class="label">Dashboard</div></div>
+    <div class="nav-item" onclick="showMerchantScreen('merchantOrders')"><div class="icon">📦</div><div class="label">Orders</div></div>
+    <div class="nav-item" onclick="showMerchantScreen('merchantStats')"><div class="icon">📈</div><div class="label">Stats</div></div>
+  </div>
+
+  <div class="toast" id="merchantToast"></div>
+</div>
+
+</div>
+</div>
+
+<div class="role-switcher">
+  <button class="role-btn active" onclick="switchRole('student')">Student</button>
+  <button class="role-btn" onclick="switchRole('merchant')">Merchant</button>
+</div>
+
+</div>
+
+<script>
+// ========== Mock Data ==========
+const categories = [
+  {id:'all',name:'All',icon:'🍽️'},{id:'rice',name:'Rice',icon:'🍚'},
+  {id:'noodle',name:'Noodles',icon:'🍜'},{id:'snack',name:'Snacks',icon:'🍟'},
+  {id:'drink',name:'Drinks',icon:'🥤'},{id:'dessert',name:'Desserts',icon:'🍰'}
+];
+
+const stalls = [
+  {id:1,name:'Nasi Lemak Corner',emoji:'🍚',banner:'#E8F5EE',rating:4.8,reviews:234,time:'10-15 min',distance:'150m',tags:['Halal','Malay','Popular'],cat:'rice'},
+  {id:2,name:'Mee Goreng House',emoji:'🍜',banner:'#FFF3E0',rating:4.6,reviews:189,time:'10-15 min',distance:'200m',tags:['Halal','Chinese'],cat:'noodle'},
+  {id:3,name:'Kopi Express',emoji:'☕',banner:'#E3F2FD',rating:4.7,reviews:321,time:'5-10 min',distance:'100m',tags:['Halal','Beverage'],cat:'drink'},
+  {id:4,name:'Roti Canai Stall',emoji:'🫓',banner:'#FFF8E1',rating:4.9,reviews:412,time:'5-10 min',distance:'120m',tags:['Halal','Indian','Popular'],cat:'snack'},
+  {id:5,name:'Satay Senayan',emoji:'🍢',banner:'#FCE4EC',rating:4.5,reviews:156,time:'15-20 min',distance:'300m',tags:['Halal','Grill'],cat:'snack'},
+  {id:6,name:'Cendol House',emoji:'🥥',banner:'#E8F5E9',rating:4.4,reviews:98,time:'5-10 min',distance:'250m',tags:['Halal','Dessert'],cat:'dessert'}
+];
+
+const foods = [
+  // Nasi Lemak Corner
+  {id:1,stallId:1,name:'Nasi Lemak Special',desc:'Coconut rice, fried chicken, sambal, egg, anchovies',price:8.50,oldPrice:10.00,emoji:'🍚',cat:'rice',stall:'Nasi Lemak Corner',popular:true},
+  {id:2,stallId:1,name:'Nasi Lemak Ayam',desc:'Coconut rice with crispy fried chicken',price:7.50,emoji:'🍗',cat:'rice',stall:'Nasi Lemak Corner'},
+  {id:3,stallId:1,name:'Rendang Rice',desc:'Beef rendang with steamed rice',price:9.00,emoji:'🍛',cat:'rice',stall:'Nasi Lemak Corner'},
+  // Mee Goreng House
+  {id:4,stallId:2,name:'Mee Goreng Mamak',desc:'Stir-fried noodles with egg and vegetables',price:7.00,emoji:'🍜',cat:'noodle',stall:'Mee Goreng House',popular:true},
+  {id:5,stallId:2,name:'Mee Sup',desc:'Noodle soup with beef slices',price:8.00,emoji:'🍲',cat:'noodle',stall:'Mee Goreng House'},
+  {id:6,stallId:2,name:'Kuey Teow Goreng',desc:'Stir-fried flat rice noodles',price:7.50,emoji:'🍝',cat:'noodle',stall:'Mee Goreng House'},
+  // Kopi Express
+  {id:7,stallId:3,name:'Kopi O Ais',desc:'Iced black coffee with sugar',price:3.50,emoji:'☕',cat:'drink',stall:'Kopi Express',popular:true},
+  {id:8,stallId:3,name:'Teh Tarik',desc:'Hot pulled milk tea',price:3.00,emoji:'🧋',cat:'drink',stall:'Kopi Express'},
+  {id:9,stallId:3,name:'Milo Ais',desc:'Iced chocolate malt drink',price:4.00,emoji:'🥤',cat:'drink',stall:'Kopi Express'},
+  // Roti Canai Stall
+  {id:10,stallId:4,name:'Roti Canai',desc:'Flaky flatbread with dhal curry',price:2.50,emoji:'🫓',cat:'snack',stall:'Roti Canai Stall',popular:true},
+  {id:11,stallId:4,name:'Roti Telur',desc:'Flatbread with egg filling',price:3.50,emoji:'🥞',cat:'snack',stall:'Roti Canai Stall'},
+  {id:12,stallId:4,name:'Roti Tisu',desc:'Crispy thin flatbread with sugar',price:3.00,emoji:'🥧',cat:'snack',stall:'Roti Canai Stall'},
+  // Satay Senayan
+  {id:13,stallId:5,name:'Chicken Satay (10 sticks)',desc:'Grilled chicken satay with peanut sauce',price:12.00,emoji:'🍢',cat:'snack',stall:'Satay Senayan'},
+  {id:14,stallId:5,name:'Beef Satay (10 sticks)',desc:'Grilled beef satay with peanut sauce',price:14.00,emoji:'🍖',cat:'snack',stall:'Satay Senayan'},
+  // Cendol House
+  {id:15,stallId:6,name:'Cendol',desc:'Shaved ice with coconut milk and palm sugar',price:4.50,emoji:'🥥',cat:'dessert',stall:'Cendol House',popular:true},
+  {id:16,stallId:6,name:'Ais Kacang',desc:'Shaved ice with beans, corn and syrup',price:5.00,emoji:'🍧',cat:'dessert',stall:'Cendol House'}
+];
+
+const coupons = [
+  {amount:'15',unit:'% OFF',title:'Student Discount',desc:'10% off for all students',expire:'Valid until Dec 31'},
+  {amount:'RM 3',unit:'OFF',title:'First Order',desc:'Min spend RM 15',expire:'Valid until Dec 31'},
+  {amount:'RM 5',unit:'OFF',title:'Lunch Combo',desc:'Min spend RM 20, 11AM-2PM',expire:'Valid this week'},
+  {amount:'Buy 1',unit:'Get 1',title:'Roti Canai',desc:'Buy 1 get 1 free',expire:'Today only'}
+];
+
+const merchantOrders = [
+  {code:'A0247',items:'Nasi Lemak Special x1, Kopi O Ais x1',total:'RM 12.00',status:'new',time:'2 min ago',customer:'Ahmad Zaki'},
+  {code:'A0246',items:'Mee Goreng Mamak x2, Teh Tarik x1',total:'RM 17.00',status:'preparing',time:'5 min ago',customer:'Nurul Ain'},
+  {code:'A0245',items:'Roti Canai x3, Roti Telur x1',total:'RM 11.00',status:'ready',time:'8 min ago',customer:'Lim Wei'},
+  {code:'A0244',items:'Cendol x2, Ais Kacang x1',total:'RM 14.00',status:'done',time:'15 min ago',customer:'Fatimah'},
+  {code:'A0243',items:'Chicken Satay x2, Milo Ais x2',total:'RM 32.00',status:'done',time:'22 min ago',customer:'Mohd Farid'}
+];
+
+const salesData = [
+  {day:'Mon',value:185},{day:'Tue',value:220},{day:'Wed',value:198},
+  {day:'Thu',value:310},{day:'Fri',value:342},{day:'Sat',value:168},{day:'Sun',value:145}
+];
+
+const topSelling = [
+  {name:'Nasi Lemak Special',count:48,revenue:408},
+  {name:'Roti Canai',count:42,revenue:105},
+  {name:'Mee Goreng Mamak',count:35,revenue:245},
+  {name:'Teh Tarik',count:30,revenue:90},
+  {name:'Kopi O Ais',count:28,revenue:98}
+];
+
+// ========== State ==========
+let cart = [];
+let currentStall = null;
+let selectedPayment = 'fpx';
+let memberPoints = 480;
+let orderFilter = 'all';
+
+// ========== Init ==========
+function init() {
+  renderCategories();
+  renderStalls();
+  renderFoods();
+  renderCoupons();
+  renderNearbyOffers();
+  renderMerchantOrders();
+  renderSalesChart('salesChart');
+  renderSalesChart('salesChartStats');
+  renderTopItems();
+  updateCartBadge();
+  updateClock();
+  setInterval(updateClock, 60000);
+}
+
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours();
+  const m = String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}`;
+}
+
+// ========== Role Switching ==========
+function switchRole(role) {
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.role-btn').forEach(b => {
+    if (b.textContent.toLowerCase().includes(role)) b.classList.add('active');
+  });
+  document.getElementById('studentApp').classList.remove('active');
+  document.getElementById('merchantApp').classList.remove('active');
+  document.getElementById(role + 'App').classList.add('active');
+  document.querySelector('.phone-screen').scrollTop = 0;
+}
+
+// ========== Login ==========
+function login() {
+  showScreen('homeScreen');
+}
+
+function logout() {
+  showScreen('loginScreen');
+}
+
+// ========== Screen Management ==========
+function showScreen(id) {
+  document.querySelectorAll('#studentApp .screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('#studentNav .nav-item').forEach(n => n.classList.remove('active'));
+  const navMap = {
+    'homeScreen':0,'searchScreen':1,'cartScreen':2,'rewardsScreen':3,'profileScreen':4,
+    'couponsScreen':3,'stallListScreen':0,'stallMenuScreen':0,
+    'checkoutScreen':2,'orderConfirmScreen':2
+  };
+  if (navMap[id] !== undefined) {
+    document.querySelectorAll('#studentNav .nav-item')[navMap[id]].classList.add('active');
+  }
+  document.querySelector('.phone-screen').scrollTop = 0;
+}
+
+function showMerchantScreen(id) {
+  document.querySelectorAll('#merchantApp .screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('#merchantNav .nav-item').forEach(n => n.classList.remove('active'));
+  const navMap = {'merchantDashboard':0,'merchantOrders':1,'merchantStats':2};
+  if (navMap[id] !== undefined) {
+    document.querySelectorAll('#merchantNav .nav-item')[navMap[id]].classList.add('active');
+  }
+  document.querySelector('.phone-screen').scrollTop = 0;
+}
+
+// ========== Render Functions ==========
+function renderCategories() {
+  const el = document.getElementById('categoryList');
+  el.innerHTML = categories.map(c => `
+    <div class="category-chip ${c.id==='all'?'active':''}" onclick="filterByCategory('${c.id}')">
+      <div class="icon"><span>${c.icon}</span></div>
+      <div class="label">${c.name}</div>
+    </div>
+  `).join('');
+}
+
+function renderStalls() {
+  const popular = stalls.slice(0,3);
+  document.getElementById('stallList').innerHTML = popular.map(renderStallCard).join('');
+  document.getElementById('allStallList').innerHTML = stalls.map(renderStallCard).join('');
+}
+
+function renderStallCard(s) {
+  return `
+    <div class="stall-card" onclick="openStall(${s.id})">
+      <div class="banner" style="background:linear-gradient(135deg,${s.banner},var(--primary-light))">
+        <span>${s.emoji}</span>
+        <div class="badge">⭐ ${s.rating}</div>
+        <div class="rating">${s.reviews} reviews</div>
+      </div>
+      <div class="info">
+        <h3>${s.name}</h3>
+        <div class="meta"><span>⏱️ ${s.time}</span><span>📍 ${s.distance}</span></div>
+        <div class="tags">${s.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+    </div>`;
+}
+
+function renderFoods(filter) {
+  let items = foods;
+  if (filter && filter !== 'all') items = foods.filter(f => f.cat === filter);
+  const popular = items.filter(f => f.popular);
+  document.getElementById('foodList').innerHTML = (popular.length ? popular : items.slice(0,4)).map(renderFoodCard).join('');
+}
+
+function renderFoodCard(f) {
+  return `
+    <div class="food-card" onclick="openItemDetail(${f.id})">
+      <div class="img">${f.emoji}</div>
+      <div class="info">
+        <h4>${f.name}</h4>
+        <div class="desc">${f.desc}</div>
+        <div class="price">RM ${f.price.toFixed(2)}${f.oldPrice?`<span class="old-price">RM ${f.oldPrice.toFixed(2)}</span>`:''}</div>
+      </div>
+      <button class="add-btn" onclick="event.stopPropagation();addToCart(${f.id})">+</button>
+    </div>`;
+}
+
+function renderCoupons() {
+  document.getElementById('couponList').innerHTML = coupons.map(c => `
+    <div class="coupon">
+      <div class="left">
+        <div class="amount">${c.amount}</div>
+        <div class="unit">${c.unit}</div>
+      </div>
+      <div class="right">
+        <h4>${c.title}</h4>
+        <div class="cond">${c.desc}</div>
+        <div class="expire">${c.expire}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderNearbyOffers() {
+  document.getElementById('nearbyOffers').innerHTML = stalls.slice(0,2).map(renderStallCard).join('');
+}
+
+// ========== Category Filter ==========
+function filterByCategory(cat) {
+  document.querySelectorAll('.category-chip').forEach(c => c.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  renderFoods(cat);
+}
+
+// ========== Stall Menu ==========
+function openStall(id) {
+  const s = stalls.find(st => st.id === id);
+  if (!s) return;
+  currentStall = s;
+  document.getElementById('stallMenuBanner').innerHTML = s.emoji;
+  document.getElementById('stallMenuBanner').style.background = `linear-gradient(135deg,${s.banner},var(--primary-light))`;
+  document.getElementById('stallMenuName').textContent = s.name;
+  document.getElementById('stallMenuMeta').innerHTML = `⭐ ${s.rating} · ${s.reviews} reviews · ⏱️ ${s.time} · 📍 ${s.distance}`;
+  const items = foods.filter(f => f.stallId === id);
+  document.getElementById('stallMenuItems').innerHTML = items.map(renderFoodCard).join('');
+  showScreen('stallMenuScreen');
+}
+
+// ========== Search ==========
+function handleSearch(query) {
+  if (!query.trim()) {
+    document.getElementById('searchResults').innerHTML = '<div class="empty"><div class="icon">🔍</div><p>Start typing to search...</p></div>';
+    return;
+  }
+  const q = query.toLowerCase();
+  const results = foods.filter(f =>
+    f.name.toLowerCase().includes(q) ||
+    f.desc.toLowerCase().includes(q) ||
+    f.stall.toLowerCase().includes(q) ||
+    f.cat.toLowerCase().includes(q)
+  );
+  document.getElementById('searchResults').innerHTML = results.length
+    ? results.map(renderFoodCard).join('')
+    : '<div class="empty"><div class="icon">😢</div><p>No results found</p></div>';
+}
+
+// ========== Item Detail Modal ==========
+function openItemDetail(id) {
+  const f = foods.find(food => food.id === id);
+  if (!f) return;
+  document.getElementById('itemModalContent').innerHTML = `
+    <div class="close" onclick="closeItemModal(event)">✕</div>
+    <div class="img">${f.emoji}</div>
+    <h3>${f.name}</h3>
+    <div class="desc">${f.desc}</div>
+    <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">From: ${f.stall}</div>
+    <div class="qty-row">
+      <div class="price">RM ${f.price.toFixed(2)}${f.oldPrice?`<span class="old-price" style="font-size:14px;margin-left:8px">RM ${f.oldPrice.toFixed(2)}</span>`:''}</div>
+      <button class="add-cart" onclick="addToCart(${f.id});closeItemModal(event)">Add to Cart</button>
+    </div>`;
+  document.getElementById('itemModal').classList.add('show');
+}
+
+function closeItemModal(e) {
+  if (e.target.id === 'itemModal' || e.target.className === 'close') {
+    document.getElementById('itemModal').classList.remove('show');
+  }
+}
+
+// ========== Cart ==========
+function addToCart(id) {
+  const f = foods.find(food => food.id === id);
+  const existing = cart.find(item => item.id === id);
+  if (existing) {
+    existing.qty++;
+  } else {
+    cart.push({...f, qty:1});
+  }
+  updateCartBadge();
+  renderCart();
+  showToast(`${f.name} added to cart`);
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(item => item.id !== id);
+  updateCartBadge();
+  renderCart();
+}
+
+function updateQty(id, delta) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) removeFromCart(id);
+  else {updateCartBadge(); renderCart();}
+}
+
+function updateCartBadge() {
+  const count = cart.reduce((s,i) => s+i.qty, 0);
+  const badge = document.getElementById('cartBadge');
+  if (count > 0) {badge.textContent = count; badge.style.display = 'flex';}
+  else badge.style.display = 'none';
+}
+
+function renderCart() {
+  const el = document.getElementById('cartItems');
+  if (cart.length === 0) {
+    el.innerHTML = '<div class="empty"><div class="icon">🛒</div><p>Your cart is empty</p><p style="font-size:13px;margin-top:8px">Browse stalls and add some food!</p></div>';
+    document.getElementById('checkoutBtn').style.display = 'none';
+  } else {
+    el.innerHTML = cart.map(item => `
+      <div class="cart-item">
+        <div class="img">${item.emoji}</div>
+        <div class="info">
+          <h4>${item.name}</h4>
+          <div class="price">RM ${(item.price * item.qty).toFixed(2)}</div>
+          <div style="font-size:11px;color:var(--text-secondary)">${item.stall}</div>
+        </div>
+        <div class="qty-control">
+          <button onclick="updateQty(${item.id},-1)">−</button>
+          <span>${item.qty}</span>
+          <button onclick="updateQty(${item.id},1)">+</button>
+        </div>
+      </div>`).join('');
+    document.getElementById('checkoutBtn').style.display = 'block';
+  }
+  const subtotal = cart.reduce((s,i) => s + i.price * i.qty, 0);
+  const discount = subtotal * 0.1;
+  const total = subtotal + 1 - discount;
+  document.getElementById('cartSubtotal').textContent = `RM ${subtotal.toFixed(2)}`;
+  document.getElementById('cartDiscount').textContent = `-RM ${discount.toFixed(2)}`;
+  document.getElementById('cartTotal').textContent = `RM ${total.toFixed(2)}`;
+  document.getElementById('checkoutTotal').textContent = `RM ${total.toFixed(2)}`;
+  document.getElementById('checkoutItems').innerHTML = cart.map(i =>
+    `${i.emoji} ${i.name} x${i.qty} — RM ${(i.price*i.qty).toFixed(2)}`).join('<br>');
+}
+
+// ========== Payment ==========
+function selectPayment(el, method) {
+  document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPayment = method;
+}
+
+function placeOrder() {
+  const code = 'A' + String(Math.floor(Math.random()*9000)+1000);
+  document.getElementById('pickupCode').textContent = code;
+  document.getElementById('orderItemsSummary').innerHTML = cart.map(i =>
+    `${i.emoji} ${i.name} x${i.qty} — RM ${(i.price*i.qty).toFixed(2)}`).join('<br>');
+  // Add points
+  const total = cart.reduce((s,i) => s + i.price * i.qty, 0);
+  const points = Math.floor(total * 5);
+  memberPoints += points;
+  document.getElementById('memberPoints').textContent = memberPoints;
+  showScreen('orderConfirmScreen');
+  showToast(`+${points} points earned!`);
+}
+
+function resetCart() {
+  cart = [];
+  updateCartBadge();
+  renderCart();
+}
+
+// ========== Rewards ==========
+function redeemReward(name, cost) {
+  if (memberPoints >= cost) {
+    memberPoints -= cost;
+    document.getElementById('memberPoints').textContent = memberPoints;
+    showToast(`${name} redeemed! (-${cost} pts)`);
+  } else {
+    showToast('Not enough points!');
+  }
+}
+
+// ========== Social Share ==========
+function shareOrder() {
+  document.getElementById('shareOverlay').classList.add('show');
+  document.getElementById('shareSheet').classList.add('show');
+}
+
+function closeShare() {
+  document.getElementById('shareOverlay').classList.remove('show');
+  document.getElementById('shareSheet').classList.remove('show');
+}
+
+function shareTo(platform) {
+  closeShare();
+  showToast(`Shared to ${platform}!`);
+}
+
+// ========== Toast ==========
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ========== Merchant App ==========
+function renderMerchantOrders() {
+  renderOrdersList();
+  document.getElementById('merchantOrderList').innerHTML = merchantOrders.slice(0,3).map(renderMerchantOrderCard).join('');
+}
+
+function renderOrdersList() {
+  const filtered = orderFilter === 'all' ? merchantOrders : merchantOrders.filter(o => o.status === orderFilter);
+  document.getElementById('merchantOrdersList').innerHTML = filtered.length
+    ? filtered.map(renderMerchantOrderCard).join('')
+    : '<div class="empty"><div class="icon">📦</div><p>No orders in this category</p></div>';
+}
+
+function renderMerchantOrderCard(o) {
+  const statusColors = {new:'#F5A623',preparing:'#0B8457',ready:'#10B981',done:'#9CA3AF'};
+  const statusLabels = {new:'New Order',preparing:'Preparing',ready:'Ready for Pickup',done:'Completed'};
+  let actions = '';
+  if (o.status === 'new') actions = `<button class="btn-progress" onclick="updateOrderStatus('${o.code}','preparing')">Start Preparing</button>`;
+  else if (o.status === 'preparing') actions = `<button class="btn-ready" onclick="updateOrderStatus('${o.code}','ready')">Mark as Ready</button>`;
+  else if (o.status === 'ready') actions = `<button class="btn-done" onclick="updateOrderStatus('${o.code}','done')">Mark Picked Up</button>`;
+  else actions = `<button class="btn-done">Completed</button>`;
+  return `
+    <div class="merchant-order">
+      <div class="top">
+        <span class="code">#${o.code}</span>
+        <span class="status-badge" style="background:${statusColors[o.status]}25;color:${statusColors[o.status]}">${statusLabels[o.status]}</span>
+      </div>
+      <div class="items">${o.items}</div>
+      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--text-secondary)">
+        <span>👤 ${o.customer}</span><span>⏱️ ${o.time}</span><span style="font-weight:700;color:var(--text)">${o.total}</span>
+      </div>
+      ${actions}
+    </div>`;
+}
+
+function updateOrderStatus(code, status) {
+  const order = merchantOrders.find(o => o.code === code);
+  if (order) {
+    order.status = status;
+    renderMerchantOrders();
+    renderOrdersList();
+    showToast(`Order ${code} updated to ${status}`);
+  }
+}
+
+function filterOrders(filter, btn) {
+  orderFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.classList.remove('active');
+    b.style.background = 'var(--card)';
+    b.style.color = 'var(--text)';
+    b.style.border = '1px solid var(--border)';
+  });
+  btn.classList.add('active');
+  btn.style.background = 'var(--primary)';
+  btn.style.color = '#fff';
+  btn.style.border = 'none';
+  renderOrdersList();
+}
+
+function renderSalesChart(id) {
+  const max = Math.max(...salesData.map(d => d.value));
+  document.getElementById(id).innerHTML = salesData.map(d => `
+    <div class="chart-bar">
+      <div class="bar" style="height:${(d.value/max)*100}px;background:${d.value===max?'var(--accent)':'var(--primary)'}"></div>
+      <div class="day">${d.day}</div>
+    </div>`).join('');
+}
+
+function renderTopItems() {
+  document.getElementById('topItems').innerHTML = topSelling.map((t,i) => `
+    <div class="stat-card" style="margin:0 0 10px">
+      <div class="row">
+        <span class="label">${i+1}. ${t.name}</span>
+        <span class="value">${t.count} sold</span>
+      </div>
+      <div class="row">
+        <span class="label" style="font-size:12px">Revenue</span>
+        <span class="trend" style="color:var(--primary)">RM ${t.revenue}</span>
+      </div>
+    </div>`).join('');
+}
+
+// Start
+init();
+</script>
+</body>
+</html>

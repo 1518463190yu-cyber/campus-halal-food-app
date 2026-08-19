@@ -1,0 +1,44 @@
+/* theme: campus-green — 校园清真食品 App 主题 */
+/* 绿色主色 #0B8457 + 橙色强调 #F5A623 */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&display=swap');
+:root{
+  --bg:#FAFCFB;
+  --bg-soft:#EEF7F2;
+  --surface:#FFFFFF;
+  --surface-2:#EEF3EF;
+  --border:rgba(11,132,87,.12);
+  --border-strong:rgba(11,132,87,.26);
+  --text-1:#0E2A22;
+  --text-2:#3C5648;
+  --text-3:#7A8C82;
+  --accent:#0B8457;
+  --accent-2:#F5A623;
+  --accent-3:#0FA977;
+  --good:#0B8457;
+  --warn:#F5A623;
+  --bad:#E0445A;
+  --grad:linear-gradient(135deg,#0B8457 0%,#0FA977 55%,#F5A623 100%);
+  --grad-soft:linear-gradient(135deg,#EEF7F2,#FFF6E6);
+  --grad-green:linear-gradient(135deg,#0B8457,#0FA977);
+  --grad-warm:linear-gradient(135deg,#F5A623,#F5C523);
+  --radius:18px;
+  --radius-sm:12px;
+  --radius-lg:26px;
+  --shadow:0 10px 30px rgba(11,132,87,.10),0 2px 6px rgba(11,132,87,.05);
+  --shadow-lg:0 24px 60px rgba(11,132,87,.16),0 6px 16px rgba(11,132,87,.08);
+  --font-sans:'Plus Jakarta Sans','Noto Sans SC',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;
+  --font-serif:'Fraunces','Noto Serif SC',Georgia,serif;
+  --font-mono:'JetBrains Mono','IBM Plex Mono',SFMono-Regular,Menlo,monospace;
+  --font-display:'Plus Jakarta Sans','Noto Sans SC',sans-serif;
+  --bg-texture:radial-gradient(60% 50% at 90% 0%,rgba(245,166,35,.06),transparent 70%),radial-gradient(50% 40% at 0% 100%,rgba(11,132,87,.05),transparent 70%);
+}
+.kicker{color:var(--accent-2);font-weight:700}
+.card{border:1px solid var(--border)}
+.card-accent{border-top:3px solid var(--accent)}
+.gradient-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+/* orange emphasis helpers */
+.accent-orange{color:var(--accent-2)}
+.bg-orange{background:var(--accent-2);color:#fff}
+.pill-orange{background:rgba(245,166,35,.14);color:var(--accent-2);border:1px solid rgba(245,166,35,.3)}
+.pill-green{background:rgba(11,132,87,.12);color:var(--accent);border:1px solid rgba(11,132,87,.25)}

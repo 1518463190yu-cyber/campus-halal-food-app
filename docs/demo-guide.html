@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>演示操作脚本 - Campus Halal Food App</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f5f6f8;color:#1a1d29;line-height:1.8;padding:40px 20px}
+.container{max-width:800px;margin:0 auto;background:#fff;border-radius:16px;padding:40px;box-shadow:0 2px 20px rgba(0,0,0,.08)}
+h1{color:#0B8457;font-size:26px;border-bottom:3px solid #0B8457;padding-bottom:12px;margin-bottom:20px}
+h2{color:#0B8457;font-size:20px;margin-top:32px;margin-bottom:12px}
+h3{color:#1a1d29;font-size:16px;margin-top:20px;margin-bottom:8px}
+p{margin-bottom:10px}
+code{background:#f0f4f8;color:#0B8457;padding:2px 6px;border-radius:4px;font-size:14px}
+.step{display:flex;gap:14px;margin:14px 0;padding:12px;background:#f9fafb;border-radius:10px;border-left:4px solid #0B8457}
+.step .num{width:30px;height:30px;background:#0B8457;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;font-size:14px}
+.step .content{flex:1}
+.step .content .action{font-weight:600;color:#0B8457}
+.step .content .say{font-size:13px;color:#6B7280;margin-top:4px;font-style:italic}
+.merchant{border-left-color:#F5A623}
+.merchant .num{background:#F5A623}
+.merchant .content .action{color:#D88B0E}
+.note{background:#E8F5EE;border-left:4px solid #0B8457;padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.warn{background:#FFF3E0;border-left:4px solid #F5A623;padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.feature{background:#f9fafb;border-radius:10px;padding:14px;text-align:center}
+.feature .icon{font-size:28px;margin-bottom:6px}
+.feature .title{font-weight:700;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>演示操作脚本</h1>
+<p>以下是给老师演示的完整操作流程，大约 5-8 分钟可以走完。</p>
+
+<div class="note">
+<strong>准备：</strong>浏览器打开 <code>http://localhost:8080</code>，按 <code>F11</code> 全屏。屏幕上会显示一个手机模拟器界面，右上角有 <strong>Student</strong> / <strong>Merchant</strong> 切换按钮。
+</div>
+
+<h2>第一部分：学生端演示（约 4 分钟）</h2>
+
+<h3>1. 登录进入</h3>
+<div class="step"><div class="num">1</div><div class="content">
+<div class="action">点击 "Get Started" 按钮</div>
+<div class="say">讲解：这是学生用户登录后的首页，展示校园附近的清真食品摊位</div>
+</div></div>
+
+<h3>2. 浏览首页功能</h3>
+<div class="step"><div class="num">2</div><div class="content">
+<div class="action">展示首页内容：搜索栏、分类标签、热门摊位、今日特惠</div>
+<div class="say">讲解：学生可以按分类（米饭、面食、小吃、饮料等）浏览食品，搜索栏支持关键词搜索</div>
+</div></div>
+<div class="step"><div class="num">3</div><div class="content">
+<div class="action">点击 "Nearby Campus Offers" 橙色横幅</div>
+<div class="say">讲解：这是基于位置的优惠券功能，自动显示校园附近摊位的优惠活动</div>
+</div></div>
+
+<h3>3. 搜索与浏览摊位</h3>
+<div class="step"><div class="num">4</div><div class="content">
+<div class="action">点击搜索栏 → 输入 "Nasi" → 展示搜索结果</div>
+<div class="say">讲解：实时搜索食品名称、描述和摊位名</div>
+</div></div>
+<div class="step"><div class="num">5</div><div class="content">
+<div class="action">点击任意摊位卡片（如 "Nasi Lemak Corner"）</div>
+<div class="say">讲解：进入摊位详情页，可以看到评分、距离、出餐时间，下方是完整菜单</div>
+</div></div>
+
+<h3>4. 加购与下单</h3>
+<div class="step"><div class="num">6</div><div class="content">
+<div class="action">点击食品卡片上的 "+" 按钮添加到购物车</div>
+<div class="say">讲解：也可以点击食品卡片打开详情弹窗查看更多信息再添加</div>
+</div></div>
+<div class="step"><div class="num">7</div><div class="content">
+<div class="action">点击底部导航栏的购物车图标 🛒</div>
+<div class="say">讲解：购物车显示已选食品，可调整数量，系统自动计算学生折扣（10% off）</div>
+</div></div>
+<div class="step"><div class="num">8</div><div class="content">
+<div class="action">点击 "Checkout" → 选择支付方式（FPX / Touch n Go / GrabPay）→ 点击 "Pay & Confirm Order"</div>
+<div class="say">讲解：支持三种马来西亚主流移动支付方式</div>
+</div></div>
+
+<h3>5. 订单确认与取餐码</h3>
+<div class="step"><div class="num">9</div><div class="content">
+<div class="action">展示订单确认页面：取餐码、订单状态跟踪条、预计取餐时间</div>
+<div class="say">讲解：学生收到取餐码（如 A0247），可以在摊位出示此码取餐，状态实时更新</div>
+</div></div>
+<div class="step"><div class="num">10</div><div class="content">
+<div class="action">点击 "Share This Deal" 按钮 → 展示社交分享面板</div>
+<div class="say">讲解：支持分享到 WhatsApp 和 Instagram，实现社交传播</div>
+</div></div>
+
+<h3>6. 会员与积分</h3>
+<div class="step"><div class="num">11</div><div class="content">
+<div class="action">点击底部导航栏 "Rewards" 🎁</div>
+<div class="say">讲解：会员积分忠诚计划，每次下单可赚取积分（每 RM1 = 5 积分），积分可兑换免费饮品、折扣券等</div>
+</div></div>
+<div class="step"><div class="num">12</div><div class="content">
+<div class="action">点击 "Redeem" 按钮演示积分兑换</div>
+<div class="say">讲解：Silver 会员等级，积分进度条显示距离下一等级 Gold 还差多少</div>
+</div></div>
+
+<h3>7. 优惠券与个人中心</h3>
+<div class="step"><div class="num">13</div><div class="content">
+<div class="action">点击底部 "Profile" 👤 → 查看个人中心</div>
+<div class="say">讲解：包含会员信息、订单历史、支付方式、设置等入口</div>
+</div></div>
+
+<h2>第二部分：商家端演示（约 2 分钟）</h2>
+
+<div class="step merchant"><div class="num">14</div><div class="content">
+<div class="action">点击右上角 "Merchant" 切换到商家端</div>
+<div class="say">讲解：切换到商家视角，展示摊主的管理后台</div>
+</div></div>
+
+<h3>1. 商家仪表盘</h3>
+<div class="step merchant"><div class="num">15</div><div class="content">
+<div class="action">展示仪表盘：今日订单数、营收、待处理数 + 7天销售柱状图</div>
+<div class="say">讲解：商家一目了然看到今日经营状况和趋势</div>
+</div></div>
+
+<h3>2. 订单管理</h3>
+<div class="step merchant"><div class="num">16</div><div class="content">
+<div class="action">点击底部 "Orders" → 展示订单列表 → 点击 "Start Preparing" 按钮</div>
+<div class="say">讲解：商家可以管理订单全流程：新订单 → 制作中 → 已就绪 → 已取餐，状态实时同步给学生端</div>
+</div></div>
+<div class="step merchant"><div class="num">17</div><div class="content">
+<div class="action">演示订单状态筛选：点击 "New" / "Preparing" / "Ready" 筛选标签</div>
+<div class="say">讲解：可按状态筛选查看不同阶段的订单</div>
+</div></div>
+
+<h3>3. 销售统计</h3>
+<div class="step merchant"><div class="num">18</div><div class="content">
+<div class="action">点击底部 "Stats" → 展示详细销售数据</div>
+<div class="say">讲解：日/周/月营收对比、热销商品排行、每日营收趋势图</div>
+</div></div>
+
+<h2>第三部分：功能总结（约 1 分钟）</h2>
+
+<div class="feature-grid">
+<div class="feature"><div class="icon">🔍</div><div class="title">食品浏览与搜索</div></div>
+<div class="feature"><div class="icon">💳</div><div class="title">三种移动支付</div></div>
+<div class="feature"><div class="icon">📦</div><div class="title">实时订单跟踪</div></div>
+<div class="feature"><div class="icon">🎁</div><div class="title">会员积分体系</div></div>
+<div class="feature"><div class="icon">🎟️</div><div class="title">位置优惠券</div></div>
+<div class="feature"><div class="icon">📤</div><div class="title">社交分享</div></div>
+<div class="feature"><div class="icon">📊</div><div class="title">商家仪表盘</div></div>
+<div class="feature"><div class="icon">📈</div><div class="title">销售统计</div></div>
+</div>
+
+<div class="warn">
+<strong>演示小技巧：</strong>
+<ul style="margin-top:8px;padding-left:20px">
+  <li>演示前先按 <code>F11</code> 全屏，效果更佳</li>
+  <li>可以先把操作流程走一遍熟悉，再对着老师演示</li>
+  <li>如果老师问技术栈，回答：Flutter + Firebase + FPX/TnG/GrabPay 支付</li>
+  <li>配套文档（需求文档、项目报告、演示幻灯片）在 <code>docs/</code> 和 <code>slides/</code> 目录</li>
+</ul>
+</div>
+
+</div>
+</body>
+</html>

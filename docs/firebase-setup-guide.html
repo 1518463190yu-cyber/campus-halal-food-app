@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Firebase Setup Guide - Campus Halal Food App</title>
+<style>
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f5f6f8;color:#1a1d29;line-height:1.7;margin:0;padding:40px 20px}
+.container{max-width:800px;margin:0 auto;background:#fff;border-radius:16px;padding:40px;box-shadow:0 2px 20px rgba(0,0,0,.08)}
+h1{color:#0B8457;font-size:28px;border-bottom:3px solid #0B8457;padding-bottom:12px}
+h2{color:#0B8457;font-size:22px;margin-top:32px}
+h3{color:#1a1d29;font-size:18px;margin-top:24px}
+code{background:#f0f4f8;color:#0B8457;padding:2px 6px;border-radius:4px;font-size:14px}
+pre{background:#1a1d29;color:#e0e0e0;padding:16px;border-radius:10px;overflow-x:auto;font-size:13px;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+.note{background:#E8F5EE;border-left:4px solid #0B8457;padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.warn{background:#FFF3E0;border-left:4px solid #F5A623;padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.step{display:flex;gap:12px;margin:12px 0}
+.step .num{width:28px;height:28px;background:#0B8457;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th{background:#0B8457;color:#fff;padding:10px;text-align:left}
+td{padding:10px;border-bottom:1px solid #e5e7eb}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Firebase Setup Guide</h1>
+<p>This guide walks you through setting up Firebase for the Campus Halal Food App.</p>
+
+<h2>1. Create a Firebase Project</h2>
+<div class="step"><div class="num">1</div><div>Go to <a href="https://console.firebase.google.com" target="_blank">Firebase Console</a> and click "Add Project".</div></div>
+<div class="step"><div class="num">2</div><div>Name it <code>campus-halal-food-app</code> and select <strong>Malaysia (asia-southeast1)</strong> as the region.</div></div>
+<div class="step"><div class="num">3</div><div>Enable Google Analytics (recommended for usage tracking).</div></div>
+
+<h2>2. Add Android App</h2>
+<div class="step"><div class="num">1</div><div>Click the Android icon to add an app. Use package name <code>com.example.campus_food_app</code>.</div></div>
+<div class="step"><div class="num">2</div><div>Download <code>google-services.json</code> and place it in <code>android/app/</code>.</div></div>
+
+<h2>3. Add iOS App</h2>
+<div class="step"><div class="num">1</div><div>Click the iOS icon. Use bundle ID <code>com.example.campusFoodApp</code>.</div></div>
+<div class="step"><div class="num">2</div><div>Download <code>GoogleService-Info.plist</code> and place it in <code>ios/Runner/</code>.</div></div>
+
+<h2>4. Enable Firebase Services</h2>
+<table>
+<tr><th>Service</th><th>Configuration</th></tr>
+<tr><td>Authentication</td><td>Enable Email/Password and Phone providers</td></tr>
+<tr><td>Cloud Firestore</td><td>Start in production mode, region: asia-southeast1</td></tr>
+<tr><td>Cloud Messaging</td><td>Enabled by default. Upload APNs key for iOS</td></tr>
+<tr><td>Cloud Storage</td><td>Default rules (authenticated users only)</td></tr>
+</table>
+
+<h2>5. Firestore Database Structure</h2>
+<pre><code>// Firestore Collections
+
+users/{userId}
+  ├── uid: string
+  ├── name: string
+  ├── email: string
+  ├── studentId: string
+  ├── campus: string
+  ├── role: "student" | "merchant"
+  ├── loyaltyPoints: number
+  ├── membershipTier: "bronze" | "silver" | "gold" | "platinum"
+  ├── favorites: string[]
+  └── createdAt: timestamp
+
+stalls/{stallId}
+  ├── name: string
+  ├── description: string
+  ├── ownerId: string
+  ├── campus: string
+  ├── location: geopoint
+  ├── rating: number
+  ├── totalReviews: number
+  ├── isOpen: boolean
+  ├── categories: string[]
+  ├── halalCertified: boolean
+  └── createdAt: timestamp
+
+foods/{foodId}
+  ├── stallId: string
+  ├── name: string
+  ├── description: string
+  ├── price: number
+  ├── category: string
+  ├── imageUrl: string
+  ├── isAvailable: boolean
+  ├── isPopular: boolean
+  └── createdAt: timestamp
+
+orders/{orderId}
+  ├── userId: string
+  ├── stallId: string
+  ├── items: array
+  ├── total: number
+  ├── status: "new" | "preparing" | "ready" | "completed" | "cancelled"
+  ├── paymentMethod: "fpx" | "tng" | "grabpay"
+  ├── pickupCode: string
+  ├── pointsEarned: number
+  └── createdAt: timestamp
+
+coupons/{couponId}
+  ├── title: string
+  ├── type: "percentage" | "fixed" | "freeItem"
+  ├── value: number
+  ├── minSpend: number
+  ├── stallId: string
+  ├── validUntil: timestamp
+  └── isActive: boolean</code></pre>
+
+<h2>6. Firestore Security Rules</h2>
+<pre><code>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can read/write their own data
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth.uid == userId;
+    }
+    
+    // Public read for stalls and foods
+    match /stalls/{stallId} {
+      allow read: if true;
+      allow write: if request.auth != null && 
+        resource.data.ownerId == request.auth.uid;
+    }
+    
+    match /foods/{foodId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    // Orders - users read their own, merchants read their stall's
+    match /orders/{orderId} {
+      allow read: if request.auth != null && 
+        (resource.data.userId == request.auth.uid || 
+         resource.data.stallOwnerId == request.auth.uid);
+      allow create: if request.auth != null;
+      allow update: if request.auth != null;
+    }
+    
+    // Coupons - public read, admin write
+    match /coupons/{couponId} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}</code></pre>
+
+<h2>7. Payment Gateway Setup</h2>
+<div class="warn">
+<strong>Note:</strong> For production, register with a Malaysian payment processor (e.g., iPay88, SenangPay, or Razorpay Malaysia) to get API keys for FPX, Touch n Go QR, and GrabPay integration.
+</div>
+
+<h3>Environment Variables</h3>
+<pre><code>// Add to your .env file or Flutter environment
+PAYMENT_GATEWAY_URL=https://api.ipay88.com.my
+PAYMENT_MERCHANT_CODE=your_merchant_code
+PAYMENT_MERCHANT_KEY=your_merchant_key
+TNG_QR_MERCHANT_ID=your_tng_merchant_id
+GRABPAY_MERCHANT_ID=your_grab_merchant_id</code></pre>
+
+<h2>8. Run the App</h2>
+<pre><code># Install dependencies
+flutter pub get
+
+# Run in debug mode
+flutter run
+
+# Build APK
+flutter build apk --release
+
+# Build iOS
+flutter build ios --release</code></pre>
+
+<div class="note">
+<strong>Tip:</strong> For development/testing without a real Firebase project, the app includes mock data in the services. Uncomment the mock data lines and comment out the Firebase calls to test the UI.
+</div>
+
+</div>
+</body>
+</html>
