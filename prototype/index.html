@@ -330,30 +330,12 @@ html,body{height:100%;font-family:var(--font-body);background:#1a1d29;color:var(
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* ========== Social Share ========== */
-.share-sheet{position:absolute;bottom:0;left:0;right:0;background:var(--card);border-radius:24px 24px 0 0;padding:24px;z-index:100;transform:translateY(100%);transition:transform .3s}
-.share-sheet.show{transform:translateY(0)}
-.share-sheet h4{font-size:16px;font-weight:700;font-family:var(--font-head);text-align:center;margin-bottom:16px}
-.share-options{display:flex;justify-content:center;gap:24px}
-.share-option{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
-.share-option .icon{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px}
-.share-option .label{font-size:11px;font-weight:600;color:var(--text-secondary)}
-.share-overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);z-index:99;display:none}
-.share-overlay.show{display:block}
-
 /* ========== Empty State ========== */
 .empty{text-align:center;padding:60px 20px;color:var(--text-secondary)}
 .empty .icon{font-size:48px;margin-bottom:12px}
 .empty p{font-size:14px}
 
 /* ========== Login ========== */
-.login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;text-align:center;padding:40px}
-.login-screen .logo{font-size:64px;margin-bottom:16px}
-.login-screen h1{font-size:28px;font-weight:800;font-family:var(--font-head);margin-bottom:8px}
-.login-screen p{font-size:14px;opacity:.85;margin-bottom:32px;line-height:1.5}
-.login-screen .btn-login{padding:16px 48px;border-radius:14px;border:none;background:var(--accent);color:#fff;font-size:16px;font-weight:700;font-family:var(--font-head);cursor:pointer}
-.login-screen .btn-login:active{transform:scale(.97)}
-
 /* ========== Item Detail Modal ========== */
 .item-modal{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:150;display:none;align-items:flex-end;justify-content:center}
 .item-modal.show{display:flex}
@@ -378,18 +360,8 @@ html,body{height:100%;font-family:var(--font-body);background:#1a1d29;color:var(
 <!-- ========== STUDENT APP ========== -->
 <div class="app active" id="studentApp">
 
-  <!-- Login Screen -->
-  <div class="screen" id="loginScreen">
-    <div class="login-screen">
-      <div class="logo">🍽️</div>
-      <h1>Campus Halal Eats</h1>
-      <p>Order halal food from campus stalls.<br>Skip the queue, earn rewards, pay your way.</p>
-      <button class="btn-login" onclick="login()">Get Started</button>
-    </div>
-  </div>
-
-  <!-- Home Screen -->
-  <div class="screen" id="homeScreen">
+  <!-- Home Screen (Default) -->
+  <div class="screen active" id="homeScreen">
     <div class="status-bar on-green">
       <span class="time" id="clock">9:41</span>
       <div class="icons">
@@ -552,8 +524,7 @@ html,body{height:100%;font-family:var(--font-body);background:#1a1d29;color:var(
       </div>
     </div>
     <div style="padding:20px">
-      <button onclick="shareOrder()" style="width:100%;padding:14px;border-radius:14px;border:1px solid var(--border);background:var(--card);font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body)">📤 Share This Deal</button>
-      <button onclick="showScreen('homeScreen');resetCart()" style="width:100%;padding:14px;border-radius:14px;border:none;background:var(--primary);color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body);margin-top:10px">Back to Home</button>
+      <button onclick="showScreen('homeScreen');resetCart()" style="width:100%;padding:14px;border-radius:14px;border:none;background:var(--primary);color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body)">Back to Home</button>
     </div>
   </div>
 
@@ -652,26 +623,6 @@ html,body{height:100%;font-family:var(--font-body);background:#1a1d29;color:var(
     </div>
     <div class="nav-item" onclick="showScreen('rewardsScreen')"><div class="icon">🎁</div><div class="label">Rewards</div></div>
     <div class="nav-item" onclick="showScreen('profileScreen')"><div class="icon">👤</div><div class="label">Profile</div></div>
-  </div>
-
-  <!-- Social Share Sheet -->
-  <div class="share-overlay" id="shareOverlay" onclick="closeShare()"></div>
-  <div class="share-sheet" id="shareSheet">
-    <h4>Share This Deal</h4>
-    <div class="share-options">
-      <div class="share-option" onclick="shareTo('WhatsApp')">
-        <div class="icon" style="background:#E8F5EE">💬</div>
-        <div class="label">WhatsApp</div>
-      </div>
-      <div class="share-option" onclick="shareTo('Instagram')">
-        <div class="icon" style="background:#FCE4EC">📸</div>
-        <div class="label">Instagram</div>
-      </div>
-      <div class="share-option" onclick="shareTo('Copy Link')">
-        <div class="icon" style="background:#E3F2FD">🔗</div>
-        <div class="label">Copy Link</div>
-      </div>
-    </div>
   </div>
 
   <!-- Item Detail Modal -->
@@ -1025,9 +976,7 @@ let orderFilter = 'all';
 
 // ========== Init ==========
 async function init() {
-  // Try to load data from the backend API; fall back to hardcoded data on failure.
-  await loadStudentData();
-
+  // Render immediately with fallback data so the home screen is never blank.
   renderCategories();
   renderStalls();
   renderFoods();
@@ -1043,6 +992,18 @@ async function init() {
   updateCartBadge();
   updateClock();
   setInterval(updateClock, 60000);
+
+  // Explicitly show the home screen on load.
+  showScreen('homeScreen');
+
+  // Fetch live data from the backend API in the background; re-render on success.
+  loadStudentData().then(() => {
+    renderCategories();
+    renderStalls();
+    renderFoods();
+    renderCoupons();
+    renderNearbyOffers();
+  }).catch(() => {});
 }
 
 function updateClock() {
@@ -1062,6 +1023,9 @@ function switchRole(role) {
   document.getElementById('merchantApp').classList.remove('active');
   document.getElementById(role + 'App').classList.add('active');
   document.querySelector('.phone-screen').scrollTop = 0;
+  // Show the default screen for the selected role.
+  if (role === 'student') showScreen('homeScreen');
+  else showMerchantScreen('merchantDashboard');
 }
 
 // ========== Login ==========
@@ -1070,7 +1034,7 @@ function login() {
 }
 
 function logout() {
-  showScreen('loginScreen');
+  showScreen('homeScreen');
 }
 
 // ========== Screen Management ==========
@@ -1382,22 +1346,6 @@ function redeemReward(name, cost) {
   } else {
     showToast('Not enough points!');
   }
-}
-
-// ========== Social Share ==========
-function shareOrder() {
-  document.getElementById('shareOverlay').classList.add('show');
-  document.getElementById('shareSheet').classList.add('show');
-}
-
-function closeShare() {
-  document.getElementById('shareOverlay').classList.remove('show');
-  document.getElementById('shareSheet').classList.remove('show');
-}
-
-function shareTo(platform) {
-  closeShare();
-  showToast(`Shared to ${platform}!`);
 }
 
 // ========== Toast ==========
